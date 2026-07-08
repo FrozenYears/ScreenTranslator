@@ -1,4 +1,4 @@
-# Build output
+﻿# Build output
 bin/
 obj/
 out/
@@ -28,8 +28,8 @@ appsettings.local.json
 secrets.json
 
 # OCR model data
-models/
-tessdata/
+/models/
+/tessdata/
 
 # OS
 Thumbs.db
