@@ -4,6 +4,7 @@ obj/
 out/
 publish/
 .artifacts/
+dist/
 
 # Local SDK and tools
 .dotnet/

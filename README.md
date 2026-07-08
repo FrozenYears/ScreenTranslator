@@ -9,4 +9,5 @@ The project is currently in the requirements and architecture phase. See [README
 ```powershell
 .\scripts\dev-build.ps1
 .\scripts\dev-run.ps1
+.\scripts\package-win-x64.ps1
 ```
