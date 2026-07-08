@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+
+# Local SDK and tools
+.dotnet/
+.nuget/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Logs and runtime state
+logs/
+*.log
+
+# Local app config and secrets
+appsettings.local.json
+*.local.json
+secrets.json
+
+# OCR model data
+models/
+tessdata/
+
+# OS
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,5 @@
+# ScreenTranslator
+
+Lightweight Windows 11 screen-region OCR and translation overlay for games.
+
+The project is currently in the requirements and architecture phase. See [README.zh-CN.md](README.zh-CN.md) for the primary project documentation.
