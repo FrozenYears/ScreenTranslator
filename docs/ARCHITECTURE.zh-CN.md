@@ -2,7 +2,7 @@
 
 ## 技术选型
 
-第一版选择 C# / .NET 桌面应用，推荐目标框架为 `net8.0-windows`。
+第一版选择 C# / .NET 桌面应用，推荐目标框架为 `net8.0-windows10.0.19041.0`。
 
 原因：
 
@@ -97,7 +97,7 @@ MVP 只使用普通用户态窗口和系统截图能力：
 {
   "ocrRegion": { "x": 40, "y": 720, "width": 520, "height": 180 },
   "overlayRegion": { "x": 40, "y": 560, "width": 620, "height": 160 },
-  "sourceLanguage": "auto",
+  "sourceLanguage": "ko",
   "targetLanguage": "zh",
   "ocrProvider": "windows",
   "translationProvider": "tencent",

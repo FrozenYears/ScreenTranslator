@@ -3,10 +3,14 @@ bin/
 obj/
 out/
 publish/
+.artifacts/
 
 # Local SDK and tools
 .dotnet/
+.dotnet-cli-home/
 .nuget/
+.appdata/
+.localappdata/
 
 # IDE
 .vs/

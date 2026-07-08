@@ -1,0 +1,112 @@
+<Window x:Class="ScreenTranslator.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenTranslator 设置"
+        Width="560"
+        Height="520"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="基础设置"
+                   FontSize="20"
+                   FontWeight="SemiBold" />
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,16">
+            <StackPanel>
+                <TextBlock Text="配置文件" FontWeight="SemiBold" />
+                <TextBox x:Name="ConfigPathTextBox"
+                         Margin="0,6,0,14"
+                         IsReadOnly="True" />
+
+                <TextBlock Text="快捷键" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="设置识别区域" VerticalAlignment="Center" />
+                    <TextBox x:Name="SelectOcrRegionTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Text="设置显示区域" VerticalAlignment="Center" />
+                    <TextBox x:Name="SelectOverlayRegionTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="2" Text="开始/刷新翻译" VerticalAlignment="Center" />
+                    <TextBox x:Name="TranslateTextBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="3" Text="显示/隐藏翻译" VerticalAlignment="Center" />
+                    <TextBox x:Name="ToggleOverlayTextBox" Grid.Row="3" Grid.Column="1" />
+                </Grid>
+
+                <TextBlock Text="语言" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="源语言" VerticalAlignment="Center" />
+                    <TextBox x:Name="SourceLanguageTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Text="目标语言" VerticalAlignment="Center" />
+                    <TextBox x:Name="TargetLanguageTextBox" Grid.Row="1" Grid.Column="1" />
+                </Grid>
+
+                <TextBlock Text="翻译服务" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Provider" VerticalAlignment="Center" />
+                    <TextBox x:Name="TranslationProviderTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Text="腾讯云 SecretId" VerticalAlignment="Center" />
+                    <TextBox x:Name="TencentSecretIdTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="2" Text="腾讯云 SecretKey" VerticalAlignment="Center" />
+                    <PasswordBox x:Name="TencentSecretKeyBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="3" Text="腾讯云 Region" VerticalAlignment="Center" />
+                    <TextBox x:Name="TencentRegionTextBox" Grid.Row="3" Grid.Column="1" />
+                </Grid>
+
+                <TextBlock Text="Windows OCR 依赖系统语言/OCR 功能；韩语建议安装 Korean 语言能力。" Foreground="#FF666666" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Content="取消"
+                    Width="88"
+                    Margin="0,0,8,0"
+                    Click="CancelButton_Click" />
+            <Button Content="保存"
+                    Width="88"
+                    Click="SaveButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

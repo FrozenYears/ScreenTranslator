@@ -36,3 +36,14 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
 ## 开发状态
 
 详见 [WORKLOG.md](WORKLOG.md) 与 [docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md)。
+
+## 本地开发
+
+本仓库使用项目内隔离的 `.dotnet/` SDK，不要求全局安装 .NET SDK。
+
+```powershell
+.\scripts\dev-build.ps1
+.\scripts\dev-run.ps1
+```
+
+首次运行后，开发环境配置文件会写入 `.appdata\ScreenTranslator\config.json`。

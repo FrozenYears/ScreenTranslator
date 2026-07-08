@@ -1,0 +1,23 @@
+<Window x:Class="ScreenTranslator.App.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="620"
+        Height="160"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        AllowsTransparency="True"
+        Background="Transparent">
+    <Border Background="#D91A1B20"
+            BorderBrush="#66FFFFFF"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12">
+        <TextBlock x:Name="TranslationText"
+                   Foreground="#FFF7F7F7"
+                   FontSize="18"
+                   TextWrapping="Wrap"
+                   Text="ScreenTranslator" />
+    </Border>
+</Window>

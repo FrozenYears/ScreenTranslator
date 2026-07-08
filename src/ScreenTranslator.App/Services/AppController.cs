@@ -1,0 +1,162 @@
+using System.Windows;
+using ScreenTranslator.App.Models;
+using ScreenTranslator.App.Providers.Ocr;
+using ScreenTranslator.App.Providers.Translation;
+using ScreenTranslator.App.Views;
+
+namespace ScreenTranslator.App.Services;
+
+public sealed class AppController : IDisposable
+{
+    private readonly AppConfig _config;
+    private readonly ConfigurationService _configurationService;
+    private readonly HotkeyService _hotkeyService;
+    private readonly ScreenCaptureService _screenCaptureService;
+    private readonly IOcrProvider _ocrProvider;
+    private readonly ITranslationProvider _translationProvider;
+    private readonly OverlayWindow _overlayWindow;
+    private TrayIconService? _trayIconService;
+    private bool _disposed;
+
+    public AppController(
+        AppConfig config,
+        ConfigurationService configurationService,
+        HotkeyService hotkeyService,
+        ScreenCaptureService screenCaptureService,
+        IOcrProvider ocrProvider,
+        ITranslationProvider translationProvider,
+        OverlayWindow overlayWindow)
+    {
+        _config = config;
+        _configurationService = configurationService;
+        _hotkeyService = hotkeyService;
+        _screenCaptureService = screenCaptureService;
+        _ocrProvider = ocrProvider;
+        _translationProvider = translationProvider;
+        _overlayWindow = overlayWindow;
+    }
+
+    public void Start()
+    {
+        _trayIconService = new TrayIconService(this);
+        _trayIconService.Show();
+        RegisterHotkeys();
+    }
+
+    public void ShowSettings()
+    {
+        var settingsWindow = new SettingsWindow(_config, _configurationService.ConfigPath);
+        if (settingsWindow.ShowDialog() == true)
+        {
+            _configurationService.Save(_config);
+            RegisterHotkeys();
+        }
+    }
+
+    public void SelectOcrRegion()
+    {
+        if (RegionSelectorWindow.TrySelectRegion("框选需要识别的聊天区域", out var region))
+        {
+            _config.OcrRegion = region;
+            _configurationService.Save(_config);
+        }
+    }
+
+    public void SelectOverlayRegion()
+    {
+        if (RegionSelectorWindow.TrySelectRegion("框选翻译结果显示区域", out var region))
+        {
+            _config.OverlayRegion = region;
+            _configurationService.Save(_config);
+            _overlayWindow.ApplyRegion(region);
+        }
+    }
+
+    public async Task TranslateAsync()
+    {
+        if (_config.OcrRegion is null || _config.OcrRegion.IsEmpty)
+        {
+            ShowMessage("请先设置待翻译区域。");
+            return;
+        }
+
+        if (_config.OverlayRegion is not null)
+        {
+            _overlayWindow.ApplyRegion(_config.OverlayRegion);
+        }
+
+        try
+        {
+            using var bitmap = _screenCaptureService.Capture(_config.OcrRegion);
+            var ocrResult = await _ocrProvider.RecognizeAsync(bitmap, _config.SourceLanguage, CancellationToken.None);
+
+            if (string.IsNullOrWhiteSpace(ocrResult.Text))
+            {
+                ShowMessage("未识别到文本。");
+                return;
+            }
+
+            var translation = await _translationProvider.TranslateAsync(
+                ocrResult.Text,
+                _config.SourceLanguage,
+                _config.TargetLanguage,
+                CancellationToken.None);
+
+            ShowMessage(translation.Text);
+        }
+        catch (Exception ex)
+        {
+            ShowMessage($"翻译失败：{ex.Message}");
+        }
+    }
+
+    public void ToggleOverlay()
+    {
+        if (_overlayWindow.IsVisible)
+        {
+            _overlayWindow.Hide();
+        }
+        else
+        {
+            _overlayWindow.ShowInactive();
+        }
+    }
+
+    public void Exit()
+    {
+        System.Windows.Application.Current.Shutdown();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _trayIconService?.Dispose();
+        _hotkeyService.Dispose();
+        _overlayWindow.Close();
+        _disposed = true;
+    }
+
+    private void RegisterHotkeys()
+    {
+        _hotkeyService.Clear();
+        _hotkeyService.Register(HotkeyAction.SelectOcrRegion, _config.Hotkeys.SelectOcrRegion, SelectOcrRegion);
+        _hotkeyService.Register(HotkeyAction.SelectOverlayRegion, _config.Hotkeys.SelectOverlayRegion, SelectOverlayRegion);
+        _hotkeyService.Register(HotkeyAction.Translate, _config.Hotkeys.Translate, () => _ = TranslateAsync());
+        _hotkeyService.Register(HotkeyAction.ToggleOverlay, _config.Hotkeys.ToggleOverlay, ToggleOverlay);
+    }
+
+    private void ShowMessage(string message)
+    {
+        if (_config.OverlayRegion is not null)
+        {
+            _overlayWindow.ApplyRegion(_config.OverlayRegion);
+        }
+
+        _overlayWindow.SetText(message);
+        _overlayWindow.ShowInactive();
+    }
+}

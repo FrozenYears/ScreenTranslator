@@ -1,0 +1,53 @@
+using WinForms = System.Windows.Forms;
+
+namespace ScreenTranslator.App.Services;
+
+public sealed class TrayIconService : IDisposable
+{
+    private readonly AppController _controller;
+    private readonly WinForms.NotifyIcon _notifyIcon;
+    private bool _disposed;
+
+    public TrayIconService(AppController controller)
+    {
+        _controller = controller;
+        _notifyIcon = new WinForms.NotifyIcon
+        {
+            Icon = System.Drawing.SystemIcons.Application,
+            Text = "ScreenTranslator",
+            ContextMenuStrip = BuildContextMenu()
+        };
+
+        _notifyIcon.DoubleClick += (_, _) => _controller.ShowSettings();
+    }
+
+    public void Show()
+    {
+        _notifyIcon.Visible = true;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _notifyIcon.Visible = false;
+        _notifyIcon.Dispose();
+        _disposed = true;
+    }
+
+    private WinForms.ContextMenuStrip BuildContextMenu()
+    {
+        var menu = new WinForms.ContextMenuStrip();
+        menu.Items.Add("设置", null, (_, _) => _controller.ShowSettings());
+        menu.Items.Add("设置待翻译区域", null, (_, _) => _controller.SelectOcrRegion());
+        menu.Items.Add("设置翻译显示区域", null, (_, _) => _controller.SelectOverlayRegion());
+        menu.Items.Add("开始/刷新翻译", null, (_, _) => _ = _controller.TranslateAsync());
+        menu.Items.Add("显示/隐藏翻译结果", null, (_, _) => _controller.ToggleOverlay());
+        menu.Items.Add(new WinForms.ToolStripSeparator());
+        menu.Items.Add("退出", null, (_, _) => _controller.Exit());
+        return menu;
+    }
+}
