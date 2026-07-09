@@ -28,6 +28,7 @@
 - 发布目录改为单 exe，不再额外显示 assets；托盘图标改为从 exe 内嵌资源读取。
 - OCR provider 改为翻译时按当前设置动态选择，避免设置切换后仍使用旧 provider。
 - 设置页模型下载改为多语言可选下载。
+- 修复 Tesseract 在 .NET single-file 发布中 native loader 路径为空导致的 `TargetInvocationException`。
 - 验证项目可成功构建。
 
 ### 决策

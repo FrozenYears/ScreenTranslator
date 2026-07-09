@@ -52,7 +52,7 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
 dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 ```
 
-这是 Windows x64 自包含单文件发布，目标机器不需要额外安装 .NET Runtime。应用图标已嵌入 exe；默认 OCR 使用 Tesseract，但发布包不会预置 OCR 模型，首次使用时请在设置页下载所需模型。
+这是 Windows x64 自包含单文件发布，目标机器不需要额外安装 .NET Runtime。应用图标已嵌入 exe；默认 OCR 使用 Tesseract，但发布包不会预置 OCR 模型，首次使用时请在设置页下载所需模型。Tesseract 依赖会在首次运行时由 .NET 单文件运行时自动解压到系统缓存目录。
 
 ## 使用方式
 

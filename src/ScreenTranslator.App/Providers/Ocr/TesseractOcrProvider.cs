@@ -20,7 +20,7 @@ public sealed class TesseractOcrProvider : IOcrProvider
         if (tessdataPath is null)
         {
             return Task.FromResult(new TesseractOCRResult(
-                $"缺少 Tesseract OCR 模型：{language}。请在设置中点击“下载默认模型”，或切换 OCR provider。",
+                $"缺少 Tesseract OCR 模型：{language}。请在设置中下载对应模型，或切换 OCR provider。",
                 0));
         }
 

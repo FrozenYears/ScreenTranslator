@@ -34,6 +34,7 @@ New-Item -ItemType Directory -Force -Path $output | Out-Null
   --output $output `
   -p:PublishSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:IncludeAllContentForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
   -p:DebugSymbols=false

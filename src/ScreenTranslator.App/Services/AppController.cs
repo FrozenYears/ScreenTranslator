@@ -101,7 +101,8 @@ public sealed class AppController : IDisposable
         }
         catch (Exception ex)
         {
-            ShowMessage($"翻译失败：{ex.Message}");
+            ErrorLogService.Write(ex);
+            ShowMessage($"翻译失败：{GetUsefulErrorMessage(ex)}");
         }
     }
 
@@ -167,5 +168,16 @@ public sealed class AppController : IDisposable
 
         _overlayWindow.SetText(message);
         _overlayWindow.ShowInactive();
+    }
+
+    private static string GetUsefulErrorMessage(Exception exception)
+    {
+        var current = exception;
+        while (current.InnerException is not null)
+        {
+            current = current.InnerException;
+        }
+
+        return current.Message;
     }
 }
