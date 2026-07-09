@@ -10,7 +10,7 @@ public sealed class AppConfig
 
     public string TargetLanguage { get; set; } = "zh";
 
-    public string OcrProvider { get; set; } = "windows";
+    public string OcrProvider { get; set; } = "tesseract";
 
     public string TranslationProvider { get; set; } = "tencent";
 

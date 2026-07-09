@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ScreenTranslator 设置"
-        Width="560"
-        Height="520"
-        WindowStartupLocation="CenterScreen">
+        Width="600"
+        Height="620"
+        WindowStartupLocation="CenterScreen"
+        Icon="../assets/logo.png">
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -61,10 +62,34 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="源语言" VerticalAlignment="Center" />
-                    <TextBox x:Name="SourceLanguageTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+                    <ComboBox x:Name="SourceLanguageComboBox"
+                              Grid.Row="0"
+                              Grid.Column="1"
+                              Margin="0,0,0,8"
+                              DisplayMemberPath="DisplayName" />
 
                     <TextBlock Grid.Row="1" Text="目标语言" VerticalAlignment="Center" />
-                    <TextBox x:Name="TargetLanguageTextBox" Grid.Row="1" Grid.Column="1" />
+                    <ComboBox x:Name="TargetLanguageComboBox"
+                              Grid.Row="1"
+                              Grid.Column="1"
+                              DisplayMemberPath="DisplayName" />
+                </Grid>
+
+                <TextBlock Text="OCR" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Provider" VerticalAlignment="Center" />
+                    <ComboBox x:Name="OcrProviderComboBox" Grid.Row="0" Grid.Column="1">
+                        <ComboBoxItem Content="tesseract" />
+                        <ComboBoxItem Content="windows" />
+                    </ComboBox>
                 </Grid>
 
                 <TextBlock Text="翻译服务" FontWeight="SemiBold" />
@@ -93,7 +118,9 @@
                     <TextBox x:Name="TencentRegionTextBox" Grid.Row="3" Grid.Column="1" />
                 </Grid>
 
-                <TextBlock Text="Windows OCR 依赖系统语言/OCR 功能；韩语建议安装 Korean 语言能力。" Foreground="#FF666666" />
+                <TextBlock Text="默认 OCR 使用 Tesseract + tessdata_fast。首次打包会下载 eng、kor、chi_sim 三个轻量语言模型。"
+                           Foreground="#FF666666"
+                           TextWrapping="Wrap" />
             </StackPanel>
         </ScrollViewer>
 

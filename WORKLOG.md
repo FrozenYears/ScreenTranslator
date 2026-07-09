@@ -20,6 +20,9 @@
 - 接入腾讯云机器翻译 provider。
 - 添加隔离环境开发脚本。
 - 添加 Windows x64 单文件打包脚本与本地临时产物清理脚本。
+- 默认 OCR 从 Windows OCR 切换为 Tesseract 5 + tessdata_fast。
+- 设置页增加源语言/目标语言下拉选择。
+- 添加 logo 资产与 AI 绘图提示词文档。
 - 验证项目可成功构建。
 
 ### 决策

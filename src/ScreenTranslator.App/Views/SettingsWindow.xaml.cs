@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Controls;
 using ScreenTranslator.App.Models;
+using ScreenTranslator.App.Services;
 
 namespace ScreenTranslator.App.Views;
 
@@ -12,13 +14,17 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         _config = config;
 
+        SourceLanguageComboBox.ItemsSource = LanguageCatalog.SourceLanguages;
+        TargetLanguageComboBox.ItemsSource = LanguageCatalog.TargetLanguages;
+
         ConfigPathTextBox.Text = configPath;
         SelectOcrRegionTextBox.Text = config.Hotkeys.SelectOcrRegion;
         SelectOverlayRegionTextBox.Text = config.Hotkeys.SelectOverlayRegion;
         TranslateTextBox.Text = config.Hotkeys.Translate;
         ToggleOverlayTextBox.Text = config.Hotkeys.ToggleOverlay;
-        SourceLanguageTextBox.Text = config.SourceLanguage;
-        TargetLanguageTextBox.Text = config.TargetLanguage;
+        SourceLanguageComboBox.SelectedItem = LanguageCatalog.FindSource(config.SourceLanguage);
+        TargetLanguageComboBox.SelectedItem = LanguageCatalog.FindTarget(config.TargetLanguage);
+        SelectOcrProvider(config.OcrProvider);
         TranslationProviderTextBox.Text = config.TranslationProvider;
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
         TencentSecretKeyBox.Password = config.Providers.Tencent.SecretKey;
@@ -31,8 +37,9 @@ public partial class SettingsWindow : Window
         _config.Hotkeys.SelectOverlayRegion = SelectOverlayRegionTextBox.Text.Trim();
         _config.Hotkeys.Translate = TranslateTextBox.Text.Trim();
         _config.Hotkeys.ToggleOverlay = ToggleOverlayTextBox.Text.Trim();
-        _config.SourceLanguage = SourceLanguageTextBox.Text.Trim();
-        _config.TargetLanguage = TargetLanguageTextBox.Text.Trim();
+        _config.SourceLanguage = ((LanguageOption)SourceLanguageComboBox.SelectedItem).TranslationCode;
+        _config.TargetLanguage = ((LanguageOption)TargetLanguageComboBox.SelectedItem).TranslationCode;
+        _config.OcrProvider = ((ComboBoxItem)OcrProviderComboBox.SelectedItem).Content?.ToString() ?? "tesseract";
         _config.TranslationProvider = TranslationProviderTextBox.Text.Trim();
         _config.Providers.Tencent.SecretId = TencentSecretIdTextBox.Text.Trim();
         _config.Providers.Tencent.SecretKey = TencentSecretKeyBox.Password.Trim();
@@ -45,5 +52,19 @@ public partial class SettingsWindow : Window
     {
         DialogResult = false;
         Close();
+    }
+
+    private void SelectOcrProvider(string provider)
+    {
+        foreach (var item in OcrProviderComboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), provider, StringComparison.OrdinalIgnoreCase))
+            {
+                OcrProviderComboBox.SelectedItem = item;
+                return;
+            }
+        }
+
+        OcrProviderComboBox.SelectedIndex = 0;
     }
 }

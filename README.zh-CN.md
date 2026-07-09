@@ -60,7 +60,7 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
 dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 ```
 
-这是 Windows x64 自包含单文件发布，目标机器不需要额外安装 .NET Runtime。
+这是 Windows x64 自包含发布，目标机器不需要额外安装 .NET Runtime。默认 OCR 使用 Tesseract，因此发布目录中会同时包含 `tessdata` 语言模型文件夹。
 
 ## 使用方式
 
@@ -68,7 +68,7 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 2. 在系统托盘找到 ScreenTranslator 图标。
 3. 右键托盘图标，先选择“设置待翻译区域”，框选游戏聊天区域。
 4. 右键托盘图标，选择“设置翻译显示区域”，框选翻译结果要显示的位置。
-5. 右键“设置”，填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
+5. 右键“设置”，通过下拉框选择源语言和目标语言，填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
 6. 游戏建议使用无边框窗口/窗口化全屏。
 7. 默认快捷键：
    - `Ctrl+Alt+1`：设置待翻译区域。
@@ -76,7 +76,13 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
    - `Ctrl+Alt+T`：开始/刷新翻译。
    - `Ctrl+Alt+H`：显示/隐藏翻译结果。
 
-Windows OCR 识别韩语前，建议先在 Windows 设置中安装 Korean 语言/OCR 能力。
+默认 OCR 使用 Tesseract，不依赖 Windows 自带 OCR。首次打包会下载 `eng`、`kor`、`chi_sim` 三个轻量模型；需要更多语言时可以运行：
+
+```powershell
+.\scripts\download-tessdata.ps1 -Languages eng,kor,chi_sim,jpn
+```
+
+可选切换到 Windows OCR，但识别韩语前需要先在 Windows 设置中安装 Korean 语言/OCR 能力。
 
 ## 清理本地临时产物
 

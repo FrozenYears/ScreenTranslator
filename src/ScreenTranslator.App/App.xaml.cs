@@ -29,7 +29,9 @@ public partial class App : System.Windows.Application
             configurationService,
             new HotkeyService(),
             new ScreenCaptureService(),
-            new WindowsOcrProvider(),
+            config.OcrProvider.Equals("windows", StringComparison.OrdinalIgnoreCase)
+                ? new WindowsOcrProvider()
+                : new TesseractOcrProvider(),
             translationProvider,
             overlayWindow);
 

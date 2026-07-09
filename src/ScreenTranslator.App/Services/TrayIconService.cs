@@ -1,3 +1,4 @@
+using System.IO;
 using WinForms = System.Windows.Forms;
 
 namespace ScreenTranslator.App.Services;
@@ -13,7 +14,7 @@ public sealed class TrayIconService : IDisposable
         _controller = controller;
         _notifyIcon = new WinForms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = LoadIcon(),
             Text = "ScreenTranslator",
             ContextMenuStrip = BuildContextMenu()
         };
@@ -36,6 +37,14 @@ public sealed class TrayIconService : IDisposable
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         _disposed = true;
+    }
+
+    private static System.Drawing.Icon LoadIcon()
+    {
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "assets", "app.ico");
+        return File.Exists(iconPath)
+            ? new System.Drawing.Icon(iconPath)
+            : System.Drawing.SystemIcons.Application;
     }
 
     private WinForms.ContextMenuStrip BuildContextMenu()
