@@ -25,6 +25,11 @@ public sealed class TrayIconService : IDisposable
     public void Show()
     {
         _notifyIcon.Visible = true;
+        _notifyIcon.ShowBalloonTip(
+            3000,
+            "ScreenTranslator 已启动",
+            "右键托盘图标进入设置；首次使用 Tesseract OCR 请下载默认模型。",
+            WinForms.ToolTipIcon.Info);
     }
 
     public void Dispose()

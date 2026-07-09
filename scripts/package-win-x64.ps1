@@ -14,9 +14,15 @@ $env:PATH = "$env:DOTNET_ROOT;$env:PATH"
 
 $project = Join-Path $root 'src\ScreenTranslator.App\ScreenTranslator.App.csproj'
 $output = Join-Path $root 'dist\ScreenTranslator-win-x64'
-$downloadTessdata = Join-Path $root 'scripts\download-tessdata.ps1'
 
-& $downloadTessdata
+if (Test-Path -LiteralPath $output) {
+    $resolvedOutput = Resolve-Path -LiteralPath $output
+    if (-not $resolvedOutput.Path.StartsWith($root.Path, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing to clean publish directory outside repository: $($resolvedOutput.Path)"
+    }
+
+    Remove-Item -LiteralPath $resolvedOutput.Path -Recurse -Force
+}
 
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 
@@ -31,10 +37,6 @@ New-Item -ItemType Directory -Force -Path $output | Out-Null
   -p:EnableCompressionInSingleFile=true `
   -p:DebugType=None `
   -p:DebugSymbols=false
-
-$publishedTessdata = Join-Path $output 'tessdata'
-New-Item -ItemType Directory -Force -Path $publishedTessdata | Out-Null
-Copy-Item -Path (Join-Path $root 'tessdata\*.traineddata') -Destination $publishedTessdata -Force
 
 $publishedAssets = Join-Path $output 'assets'
 New-Item -ItemType Directory -Force -Path $publishedAssets | Out-Null

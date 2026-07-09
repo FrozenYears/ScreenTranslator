@@ -19,7 +19,6 @@
   <ItemGroup>
     <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\tessdata\*.traineddata" Link="tessdata\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

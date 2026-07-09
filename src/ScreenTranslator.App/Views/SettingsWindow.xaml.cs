@@ -18,6 +18,7 @@ public partial class SettingsWindow : Window
         TargetLanguageComboBox.ItemsSource = LanguageCatalog.TargetLanguages;
 
         ConfigPathTextBox.Text = configPath;
+        OcrModelPathTextBox.Text = OcrModelService.UserTessdataPath;
         SelectOcrRegionTextBox.Text = config.Hotkeys.SelectOcrRegion;
         SelectOverlayRegionTextBox.Text = config.Hotkeys.SelectOverlayRegion;
         TranslateTextBox.Text = config.Hotkeys.Translate;
@@ -29,6 +30,7 @@ public partial class SettingsWindow : Window
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
         TencentSecretKeyBox.Password = config.Providers.Tencent.SecretKey;
         TencentRegionTextBox.Text = config.Providers.Tencent.Region;
+        RefreshOcrModelStatus();
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
@@ -54,6 +56,26 @@ public partial class SettingsWindow : Window
         Close();
     }
 
+    private async void DownloadOcrModelsButton_Click(object sender, RoutedEventArgs e)
+    {
+        DownloadOcrModelsButton.IsEnabled = false;
+
+        try
+        {
+            var progress = new Progress<string>(message => OcrModelStatusTextBlock.Text = message);
+            await OcrModelService.DownloadDefaultModelsAsync(progress, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            OcrModelStatusTextBlock.Text = $"下载失败：{ex.Message}";
+        }
+        finally
+        {
+            DownloadOcrModelsButton.IsEnabled = true;
+            RefreshOcrModelStatus();
+        }
+    }
+
     private void SelectOcrProvider(string provider)
     {
         foreach (var item in OcrProviderComboBox.Items.OfType<ComboBoxItem>())
@@ -66,5 +88,12 @@ public partial class SettingsWindow : Window
         }
 
         OcrProviderComboBox.SelectedIndex = 0;
+    }
+
+    private void RefreshOcrModelStatus()
+    {
+        OcrModelStatusTextBlock.Text = OcrModelService.HasDefaultModels()
+            ? "默认模型已就绪：英语、韩语、简体中文。"
+            : "未检测到默认模型。首次使用 Tesseract OCR 前请下载。";
     }
 }

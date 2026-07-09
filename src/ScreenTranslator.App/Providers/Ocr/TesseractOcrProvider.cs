@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.IO;
 using Tesseract;
+using ScreenTranslator.App.Services;
 using TesseractOCRResult = ScreenTranslator.App.Models.OcrResult;
 
 namespace ScreenTranslator.App.Providers.Ocr;
@@ -13,14 +14,13 @@ public sealed class TesseractOcrProvider : IOcrProvider
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var tessdataPath = Path.Combine(AppContext.BaseDirectory, "tessdata");
         var language = ResolveLanguage(sourceLanguage);
-        var trainedDataPath = Path.Combine(tessdataPath, $"{language}.traineddata");
+        var tessdataPath = OcrModelService.FindTessdataPath(language);
 
-        if (!File.Exists(trainedDataPath))
+        if (tessdataPath is null)
         {
             return Task.FromResult(new TesseractOCRResult(
-                $"缺少 Tesseract 语言模型：{language}.traineddata。请运行 scripts\\download-tessdata.ps1 后重新打包，或切换 OCR provider。",
+                $"缺少 Tesseract OCR 模型：{language}。请在设置中点击“下载默认模型”，或切换 OCR provider。",
                 0));
         }
 
@@ -35,7 +35,7 @@ public sealed class TesseractOcrProvider : IOcrProvider
     {
         if (string.IsNullOrWhiteSpace(sourceLanguage) || sourceLanguage.Equals("auto", StringComparison.OrdinalIgnoreCase))
         {
-            return "eng";
+            return "eng+kor+chi_sim";
         }
 
         return sourceLanguage switch
