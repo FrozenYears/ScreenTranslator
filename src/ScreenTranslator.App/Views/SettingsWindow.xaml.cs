@@ -16,6 +16,7 @@ public partial class SettingsWindow : Window
 
         SourceLanguageComboBox.ItemsSource = LanguageCatalog.SourceLanguages;
         TargetLanguageComboBox.ItemsSource = LanguageCatalog.TargetLanguages;
+        OcrModelLanguageListBox.ItemsSource = LanguageCatalog.OcrModelLanguages;
 
         ConfigPathTextBox.Text = configPath;
         OcrModelPathTextBox.Text = OcrModelService.UserTessdataPath;
@@ -25,6 +26,7 @@ public partial class SettingsWindow : Window
         ToggleOverlayTextBox.Text = config.Hotkeys.ToggleOverlay;
         SourceLanguageComboBox.SelectedItem = LanguageCatalog.FindSource(config.SourceLanguage);
         TargetLanguageComboBox.SelectedItem = LanguageCatalog.FindTarget(config.TargetLanguage);
+        SelectDefaultOcrModels();
         SelectOcrProvider(config.OcrProvider);
         TranslationProviderTextBox.Text = config.TranslationProvider;
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
@@ -58,12 +60,24 @@ public partial class SettingsWindow : Window
 
     private async void DownloadOcrModelsButton_Click(object sender, RoutedEventArgs e)
     {
+        var languages = OcrModelLanguageListBox.SelectedItems
+            .OfType<LanguageOption>()
+            .Select(item => item.TesseractCode)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (languages.Length == 0)
+        {
+            OcrModelStatusTextBlock.Text = "请先选择至少一个 OCR 模型。";
+            return;
+        }
+
         DownloadOcrModelsButton.IsEnabled = false;
 
         try
         {
             var progress = new Progress<string>(message => OcrModelStatusTextBlock.Text = message);
-            await OcrModelService.DownloadDefaultModelsAsync(progress, CancellationToken.None);
+            await OcrModelService.DownloadModelsAsync(languages, progress, CancellationToken.None);
         }
         catch (Exception ex)
         {
@@ -73,6 +87,17 @@ public partial class SettingsWindow : Window
         {
             DownloadOcrModelsButton.IsEnabled = true;
             RefreshOcrModelStatus();
+        }
+    }
+
+    private void SelectDefaultOcrModels()
+    {
+        foreach (var item in OcrModelLanguageListBox.Items.OfType<LanguageOption>())
+        {
+            if (OcrModelService.DefaultLanguages.Contains(item.TesseractCode, StringComparer.OrdinalIgnoreCase))
+            {
+                OcrModelLanguageListBox.SelectedItems.Add(item);
+            }
         }
     }
 
@@ -92,8 +117,13 @@ public partial class SettingsWindow : Window
 
     private void RefreshOcrModelStatus()
     {
-        OcrModelStatusTextBlock.Text = OcrModelService.HasDefaultModels()
-            ? "默认模型已就绪：英语、韩语、简体中文。"
-            : "未检测到默认模型。首次使用 Tesseract OCR 前请下载。";
+        var installed = LanguageCatalog.OcrModelLanguages
+            .Where(item => OcrModelService.HasModel(item.TesseractCode))
+            .Select(item => item.DisplayName)
+            .ToArray();
+
+        OcrModelStatusTextBlock.Text = installed.Length == 0
+            ? "尚未检测到 OCR 模型。首次使用 Tesseract OCR 前请下载。"
+            : $"已安装：{string.Join("、", installed)}";
     }
 }

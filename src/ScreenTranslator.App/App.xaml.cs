@@ -1,6 +1,4 @@
-﻿using System.Windows;
-using ScreenTranslator.App.Providers.Ocr;
-using ScreenTranslator.App.Providers.Translation;
+using System.Windows;
 using ScreenTranslator.App.Services;
 using ScreenTranslator.App.Views;
 
@@ -20,19 +18,11 @@ public partial class App : System.Windows.Application
         var config = configurationService.Load();
         var overlayWindow = new OverlayWindow();
 
-        ITranslationProvider translationProvider = config.TranslationProvider.Equals("tencent", StringComparison.OrdinalIgnoreCase)
-            ? new TencentTranslationProvider(config.Providers.Tencent)
-            : new EchoTranslationProvider();
-
         _controller = new AppController(
             config,
             configurationService,
             new HotkeyService(),
             new ScreenCaptureService(),
-            config.OcrProvider.Equals("windows", StringComparison.OrdinalIgnoreCase)
-                ? new WindowsOcrProvider()
-                : new TesseractOcrProvider(),
-            translationProvider,
             overlayWindow);
 
         _controller.Start();

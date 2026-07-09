@@ -18,14 +18,6 @@ public static class OcrModelService
         "ScreenTranslator",
         "tessdata");
 
-    public static string AppTessdataPath { get; } = Path.Combine(AppContext.BaseDirectory, "tessdata");
-
-    public static bool HasDefaultModels()
-    {
-        return DefaultLanguages.All(language => File.Exists(Path.Combine(UserTessdataPath, $"{language}.traineddata"))
-            || File.Exists(Path.Combine(AppTessdataPath, $"{language}.traineddata")));
-    }
-
     public static string? FindTessdataPath(string language)
     {
         var languages = language.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -34,24 +26,27 @@ public static class OcrModelService
             return null;
         }
 
-        if (languages.All(item => File.Exists(Path.Combine(UserTessdataPath, $"{item}.traineddata"))))
-        {
-            return UserTessdataPath;
-        }
-
-        if (languages.All(item => File.Exists(Path.Combine(AppTessdataPath, $"{item}.traineddata"))))
-        {
-            return AppTessdataPath;
-        }
-
-        return null;
+        return languages.All(HasModel) ? UserTessdataPath : null;
     }
 
-    public static async Task DownloadDefaultModelsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
+    public static bool HasModel(string language)
+    {
+        return File.Exists(Path.Combine(UserTessdataPath, $"{language}.traineddata"));
+    }
+
+    public static bool HasModels(IEnumerable<string> languages)
+    {
+        return languages.All(HasModel);
+    }
+
+    public static async Task DownloadModelsAsync(
+        IEnumerable<string> languages,
+        IProgress<string>? progress,
+        CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(UserTessdataPath);
 
-        foreach (var language in DefaultLanguages)
+        foreach (var language in languages.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -68,6 +63,6 @@ public static class OcrModelService
             await File.WriteAllBytesAsync(target, bytes, cancellationToken);
         }
 
-        progress?.Report("默认 OCR 模型已就绪。");
+        progress?.Report("所选 OCR 模型已就绪。");
     }
 }

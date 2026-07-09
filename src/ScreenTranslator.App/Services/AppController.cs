@@ -1,4 +1,3 @@
-using System.Windows;
 using ScreenTranslator.App.Models;
 using ScreenTranslator.App.Providers.Ocr;
 using ScreenTranslator.App.Providers.Translation;
@@ -12,8 +11,6 @@ public sealed class AppController : IDisposable
     private readonly ConfigurationService _configurationService;
     private readonly HotkeyService _hotkeyService;
     private readonly ScreenCaptureService _screenCaptureService;
-    private readonly IOcrProvider _ocrProvider;
-    private readonly ITranslationProvider _translationProvider;
     private readonly OverlayWindow _overlayWindow;
     private TrayIconService? _trayIconService;
     private bool _disposed;
@@ -23,16 +20,12 @@ public sealed class AppController : IDisposable
         ConfigurationService configurationService,
         HotkeyService hotkeyService,
         ScreenCaptureService screenCaptureService,
-        IOcrProvider ocrProvider,
-        ITranslationProvider translationProvider,
         OverlayWindow overlayWindow)
     {
         _config = config;
         _configurationService = configurationService;
         _hotkeyService = hotkeyService;
         _screenCaptureService = screenCaptureService;
-        _ocrProvider = ocrProvider;
-        _translationProvider = translationProvider;
         _overlayWindow = overlayWindow;
     }
 
@@ -88,7 +81,8 @@ public sealed class AppController : IDisposable
         try
         {
             using var bitmap = _screenCaptureService.Capture(_config.OcrRegion);
-            var ocrResult = await _ocrProvider.RecognizeAsync(bitmap, _config.SourceLanguage, CancellationToken.None);
+            var ocrProvider = CreateOcrProvider();
+            var ocrResult = await ocrProvider.RecognizeAsync(bitmap, _config.SourceLanguage, CancellationToken.None);
 
             if (string.IsNullOrWhiteSpace(ocrResult.Text))
             {
@@ -96,7 +90,8 @@ public sealed class AppController : IDisposable
                 return;
             }
 
-            var translation = await _translationProvider.TranslateAsync(
+            var translationProvider = CreateTranslationProvider();
+            var translation = await translationProvider.TranslateAsync(
                 ocrResult.Text,
                 _config.SourceLanguage,
                 _config.TargetLanguage,
@@ -138,6 +133,20 @@ public sealed class AppController : IDisposable
         _hotkeyService.Dispose();
         _overlayWindow.Close();
         _disposed = true;
+    }
+
+    private IOcrProvider CreateOcrProvider()
+    {
+        return _config.OcrProvider.Equals("windows", StringComparison.OrdinalIgnoreCase)
+            ? new WindowsOcrProvider()
+            : new TesseractOcrProvider();
+    }
+
+    private ITranslationProvider CreateTranslationProvider()
+    {
+        return _config.TranslationProvider.Equals("tencent", StringComparison.OrdinalIgnoreCase)
+            ? new TencentTranslationProvider(_config.Providers.Tencent)
+            : new EchoTranslationProvider();
     }
 
     private void RegisterHotkeys()

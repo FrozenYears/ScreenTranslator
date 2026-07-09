@@ -38,9 +38,5 @@ New-Item -ItemType Directory -Force -Path $output | Out-Null
   -p:DebugType=None `
   -p:DebugSymbols=false
 
-$publishedAssets = Join-Path $output 'assets'
-New-Item -ItemType Directory -Force -Path $publishedAssets | Out-Null
-Copy-Item -Path (Join-Path $root 'src\ScreenTranslator.App\assets\*') -Destination $publishedAssets -Force
-
 Write-Host "Packaged executable:"
 Write-Host (Join-Path $output 'ScreenTranslator.exe')

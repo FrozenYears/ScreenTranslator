@@ -52,7 +52,7 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
 dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 ```
 
-这是 Windows x64 自包含发布，目标机器不需要额外安装 .NET Runtime。默认 OCR 使用 Tesseract，但发布包不会预置 OCR 模型；首次使用时请在设置页下载默认模型。
+这是 Windows x64 自包含单文件发布，目标机器不需要额外安装 .NET Runtime。应用图标已嵌入 exe；默认 OCR 使用 Tesseract，但发布包不会预置 OCR 模型，首次使用时请在设置页下载所需模型。
 
 ## 使用方式
 
@@ -61,7 +61,7 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 3. 右键托盘图标，选择“设置待翻译区域”，框选游戏聊天区域。
 4. 右键托盘图标，选择“设置翻译显示区域”，框选翻译结果要显示的位置。
 5. 右键“设置”，通过下拉框选择源语言和目标语言。
-6. 在 OCR 区域点击“下载默认模型”，默认会下载英语、韩语、简体中文三个轻量模型到用户配置目录。
+6. 在 OCR 区域勾选需要的模型并点击“下载所选模型”，模型会下载到用户配置目录。
 7. 填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
 8. 游戏建议使用无边框窗口/窗口化全屏。
 9. 使用默认快捷键：
@@ -70,7 +70,7 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
    - `Ctrl+Alt+T`：开始/刷新翻译。
    - `Ctrl+Alt+H`：显示/隐藏翻译结果。
 
-默认 OCR 使用 Tesseract，不依赖 Windows 自带 OCR。需要更多语言模型时，可以运行：
+默认 OCR 使用 Tesseract，不依赖 Windows 自带 OCR。设置页已提供常用语言模型下载；开发时也可以运行：
 
 ```powershell
 .\scripts\download-tessdata.ps1 -Languages eng,kor,chi_sim,jpn

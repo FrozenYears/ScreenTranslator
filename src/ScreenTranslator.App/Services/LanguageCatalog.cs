@@ -31,6 +31,9 @@ public static class LanguageCatalog
         new("俄语", "ru", "rus")
     ];
 
+    public static IReadOnlyList<LanguageOption> OcrModelLanguages { get; } =
+        SourceLanguages.Where(language => !language.TranslationCode.Equals("auto", StringComparison.OrdinalIgnoreCase)).ToArray();
+
     public static LanguageOption FindSource(string code)
     {
         return SourceLanguages.FirstOrDefault(item => item.TranslationCode.Equals(code, StringComparison.OrdinalIgnoreCase))

@@ -1,10 +1,11 @@
-using System.IO;
+using System.Reflection;
 using WinForms = System.Windows.Forms;
 
 namespace ScreenTranslator.App.Services;
 
 public sealed class TrayIconService : IDisposable
 {
+    private const string IconResourceName = "ScreenTranslator.App.assets.app.ico";
     private readonly AppController _controller;
     private readonly WinForms.NotifyIcon _notifyIcon;
     private bool _disposed;
@@ -28,7 +29,7 @@ public sealed class TrayIconService : IDisposable
         _notifyIcon.ShowBalloonTip(
             3000,
             "ScreenTranslator 已启动",
-            "右键托盘图标进入设置；首次使用 Tesseract OCR 请下载默认模型。",
+            "右键托盘图标进入设置；首次使用 Tesseract OCR 请下载模型。",
             WinForms.ToolTipIcon.Info);
     }
 
@@ -46,10 +47,15 @@ public sealed class TrayIconService : IDisposable
 
     private static System.Drawing.Icon LoadIcon()
     {
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "assets", "app.ico");
-        return File.Exists(iconPath)
-            ? new System.Drawing.Icon(iconPath)
-            : System.Drawing.SystemIcons.Application;
+        var assembly = Assembly.GetExecutingAssembly();
+        using var stream = assembly.GetManifestResourceStream(IconResourceName);
+        if (stream is null)
+        {
+            return System.Drawing.SystemIcons.Application;
+        }
+
+        using var icon = new System.Drawing.Icon(stream);
+        return (System.Drawing.Icon)icon.Clone();
     }
 
     private WinForms.ContextMenuStrip BuildContextMenu()
