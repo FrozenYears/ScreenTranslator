@@ -14,6 +14,8 @@ public sealed class AppConfig
 
     public string TranslationProvider { get; set; } = "tencent";
 
+    public bool ShowOcrText { get; set; } = true;
+
     public HotkeyConfig Hotkeys { get; set; } = new();
 
     public ProviderConfig Providers { get; set; } = new();

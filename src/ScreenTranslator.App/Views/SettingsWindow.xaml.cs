@@ -28,6 +28,7 @@ public partial class SettingsWindow : Window
         TargetLanguageComboBox.SelectedItem = LanguageCatalog.FindTarget(config.TargetLanguage);
         SelectDefaultOcrModels();
         SelectOcrProvider(config.OcrProvider);
+        ShowOcrTextCheckBox.IsChecked = config.ShowOcrText;
         TranslationProviderTextBox.Text = config.TranslationProvider;
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
         TencentSecretKeyBox.Password = config.Providers.Tencent.SecretKey;
@@ -44,6 +45,7 @@ public partial class SettingsWindow : Window
         _config.SourceLanguage = ((LanguageOption)SourceLanguageComboBox.SelectedItem).TranslationCode;
         _config.TargetLanguage = ((LanguageOption)TargetLanguageComboBox.SelectedItem).TranslationCode;
         _config.OcrProvider = ((ComboBoxItem)OcrProviderComboBox.SelectedItem).Content?.ToString() ?? "tesseract";
+        _config.ShowOcrText = ShowOcrTextCheckBox.IsChecked == true;
         _config.TranslationProvider = TranslationProviderTextBox.Text.Trim();
         _config.Providers.Tencent.SecretId = TencentSecretIdTextBox.Text.Trim();
         _config.Providers.Tencent.SecretKey = TencentSecretKeyBox.Password.Trim();

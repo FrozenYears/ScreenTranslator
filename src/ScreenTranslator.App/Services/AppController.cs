@@ -97,7 +97,7 @@ public sealed class AppController : IDisposable
                 _config.TargetLanguage,
                 CancellationToken.None);
 
-            ShowMessage(translation.Text);
+            ShowMessage(FormatTranslationResult(translation.Text, ocrResult));
         }
         catch (Exception ex)
         {
@@ -168,6 +168,16 @@ public sealed class AppController : IDisposable
 
         _overlayWindow.SetText(message);
         _overlayWindow.ShowInactive();
+    }
+
+    private string FormatTranslationResult(string translation, OcrResult ocrResult)
+    {
+        if (!_config.ShowOcrText)
+        {
+            return translation;
+        }
+
+        return $"译文：{translation}\nOCR({ocrResult.Confidence:P0})：{ocrResult.Text}";
     }
 
     private static string GetUsefulErrorMessage(Exception exception)

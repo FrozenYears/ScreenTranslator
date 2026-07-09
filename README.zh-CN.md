@@ -78,6 +78,8 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 
 也可以在设置中切换到 Windows OCR；但识别韩语前，需要先在 Windows 设置中安装 Korean 语言/OCR 能力。
 
+默认会在翻译浮层中显示 OCR 原文与置信度。若翻译结果很奇怪，优先检查 OCR 原文；如果 OCR 原文已经不对，应重新框选更干净的聊天文字区域，或尝试只选择明确的源语言，例如“韩语”。
+
 ## 清理本地临时产物
 
 ```powershell
