@@ -86,7 +86,23 @@ public sealed class VisionLanguageOcrProvider : IOcrProvider
             : _config.Prompt.Trim();
 
         var language = string.IsNullOrWhiteSpace(sourceLanguage) ? "auto" : sourceLanguage.Trim();
-        return $"{prompt}\n\n源语言设置：{language}";
+        return $"{prompt}\n\n源语言设置：{language}\n{BuildLanguageInstruction(language)}";
+    }
+
+    private static string BuildLanguageInstruction(string language)
+    {
+        var normalized = language.Trim();
+        var languageRule = normalized.ToLowerInvariant() switch
+        {
+            "ko" or "kor" => "源语言是韩语。请优先提取韩文/Hangul 正文；忽略中文、英文或其他语言的网页标签、按钮、菜单、功能名称和翻译工具 UI 文案，除非它们明显属于同一条聊天正文。",
+            "zh" or "zh-cn" or "chi_sim" => "源语言是简体中文。请优先提取简体中文正文；忽略其他语言的网页标签、按钮、菜单、功能名称和翻译工具 UI 文案，除非它们明显属于同一条聊天正文。",
+            "zh-tw" or "chi_tra" => "源语言是繁体中文。请优先提取繁体中文正文；忽略其他语言的网页标签、按钮、菜单、功能名称和翻译工具 UI 文案，除非它们明显属于同一条聊天正文。",
+            "ja" or "jpn" => "源语言是日语。请优先提取日文正文；忽略其他语言的网页标签、按钮、菜单、功能名称和翻译工具 UI 文案，除非它们明显属于同一条聊天正文。",
+            "en" or "eng" => "源语言是英语。请优先提取英文正文；忽略其他语言的网页标签、按钮、菜单、功能名称和翻译工具 UI 文案，除非它们明显属于同一条聊天正文。",
+            _ => "源语言未明确时，请优先提取图片中面积最大、位置最接近正文/聊天区域的连续文本；不要提取小字号菜单、导航、按钮、标签或功能名称。"
+        };
+
+        return $"额外硬性规则：{languageRule}最终输出只能是 OCR 文本本身，不要添加“OCR结果：”“识别文字：”等前缀。";
     }
 
     private static Uri NormalizeEndpoint(string endpoint)
