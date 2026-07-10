@@ -64,3 +64,25 @@
 ### 待确认
 - 需要用真实游戏聊天截图验证 Tesseract 预处理参数是否适合当前字体、描边和背景透明度。
 - 需要用户填写腾讯云 API 密钥后验证真实翻译调用。
+
+## 2026-07-10
+
+### 已完成
+- 新增 `vision` OCR provider，可调用 OpenAI-compatible Chat Completions 视觉模型提取截图文字。
+- 视觉 OCR 会把框选截图编码为 PNG data URL，并发送给配置的视觉模型。
+- 设置页新增视觉 OCR `Endpoint/Base URL`、`API Key`、`Model` 和可编辑 Prompt。
+- 增加默认视觉 OCR Prompt：只提取可见聊天文字，不翻译、不解释，保留原语言和换行。
+- 中文 README 和交接文档补充视觉 OCR 使用方式、关键入口和待验证风险。
+- 修正 README 中已删除 Logo 提示词文档的链接。
+- 验证项目可成功构建。
+
+### 决策
+- 保留 Tesseract 作为默认 OCR provider，视觉模型作为可选 `vision` provider，避免默认上传截图。
+- 新增独立 `Providers.VisionOcr` 配置，不复用预留的 OpenAI-compatible 翻译配置，避免 OCR 与翻译服务配置互相污染。
+- Endpoint 同时兼容 Base URL 和完整 `/chat/completions` 地址；若填写 Base URL，代码自动追加 `/chat/completions`。
+- 不引入新 NuGet 依赖，直接使用 `HttpClient` 和 `System.Text.Json` 调用接口。
+
+### 待确认
+- 需要用真实视觉模型验证游戏聊天截图 OCR 质量、延迟、费用和 provider 兼容性。
+- 需要确认常用 OpenAI-compatible 服务是否都接受 `image_url.url = data:image/png;base64,...` 的 Chat Completions 格式。
+- 需要评估截图上云是否符合用户隐私预期，并在后续 UI 中给出更明确提示。

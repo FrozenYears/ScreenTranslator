@@ -29,6 +29,12 @@ public partial class SettingsWindow : Window
         SelectDefaultOcrModels();
         SelectOcrProvider(config.OcrProvider);
         ShowOcrTextCheckBox.IsChecked = config.ShowOcrText;
+        VisionOcrEndpointTextBox.Text = config.Providers.VisionOcr.Endpoint;
+        VisionOcrApiKeyBox.Password = config.Providers.VisionOcr.ApiKey;
+        VisionOcrModelTextBox.Text = config.Providers.VisionOcr.Model;
+        VisionOcrPromptTextBox.Text = string.IsNullOrWhiteSpace(config.Providers.VisionOcr.Prompt)
+            ? VisionOcrProviderConfig.DefaultPrompt
+            : config.Providers.VisionOcr.Prompt;
         TranslationProviderTextBox.Text = config.TranslationProvider;
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
         TencentSecretKeyBox.Password = config.Providers.Tencent.SecretKey;
@@ -46,6 +52,12 @@ public partial class SettingsWindow : Window
         _config.TargetLanguage = ((LanguageOption)TargetLanguageComboBox.SelectedItem).TranslationCode;
         _config.OcrProvider = ((ComboBoxItem)OcrProviderComboBox.SelectedItem).Content?.ToString() ?? "tesseract";
         _config.ShowOcrText = ShowOcrTextCheckBox.IsChecked == true;
+        _config.Providers.VisionOcr.Endpoint = VisionOcrEndpointTextBox.Text.Trim();
+        _config.Providers.VisionOcr.ApiKey = VisionOcrApiKeyBox.Password.Trim();
+        _config.Providers.VisionOcr.Model = VisionOcrModelTextBox.Text.Trim();
+        _config.Providers.VisionOcr.Prompt = string.IsNullOrWhiteSpace(VisionOcrPromptTextBox.Text)
+            ? VisionOcrProviderConfig.DefaultPrompt
+            : VisionOcrPromptTextBox.Text.Trim();
         _config.TranslationProvider = TranslationProviderTextBox.Text.Trim();
         _config.Providers.Tencent.SecretId = TencentSecretIdTextBox.Text.Trim();
         _config.Providers.Tencent.SecretKey = TencentSecretKeyBox.Password.Trim();

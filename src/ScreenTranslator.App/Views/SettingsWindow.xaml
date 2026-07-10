@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ScreenTranslator 设置"
         Width="640"
-        Height="760"
+        Height="860"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="18">
         <Grid.RowDefinitions>
@@ -93,6 +93,7 @@
                     <ComboBox x:Name="OcrProviderComboBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
                         <ComboBoxItem Content="tesseract" />
                         <ComboBoxItem Content="windows" />
+                        <ComboBoxItem Content="vision" />
                     </ComboBox>
 
                     <TextBlock Grid.Row="1" Text="模型目录" VerticalAlignment="Center" />
@@ -131,6 +132,57 @@
                               Grid.Column="1"
                               Margin="0,10,0,0"
                               Content="显示 OCR 原文和置信度" />
+                </Grid>
+
+                <TextBlock Text="视觉 OCR"
+                           Margin="0,16,0,0"
+                           FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Endpoint/Base URL" VerticalAlignment="Center" />
+                    <TextBox x:Name="VisionOcrEndpointTextBox"
+                             Grid.Row="0"
+                             Grid.Column="1"
+                             Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Text="API Key" VerticalAlignment="Center" />
+                    <PasswordBox x:Name="VisionOcrApiKeyBox"
+                                 Grid.Row="1"
+                                 Grid.Column="1"
+                                 Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="2" Text="Model" VerticalAlignment="Center" />
+                    <TextBox x:Name="VisionOcrModelTextBox"
+                             Grid.Row="2"
+                             Grid.Column="1"
+                             Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="3" Text="Prompt" VerticalAlignment="Top" />
+                    <TextBox x:Name="VisionOcrPromptTextBox"
+                             Grid.Row="3"
+                             Grid.Column="1"
+                             Height="132"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="1"
+                               Foreground="#FF666666"
+                               TextWrapping="Wrap"
+                               Text="选择 OCR Provider 为 vision 后，会把截图作为 PNG data URL 发送到 OpenAI-compatible Chat Completions 接口；Endpoint 可填 https://api.openai.com/v1 或完整 /chat/completions 地址。" />
                 </Grid>
 
                 <TextBlock Text="翻译服务" FontWeight="SemiBold" />

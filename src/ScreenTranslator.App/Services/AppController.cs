@@ -138,9 +138,17 @@ public sealed class AppController : IDisposable
 
     private IOcrProvider CreateOcrProvider()
     {
-        return _config.OcrProvider.Equals("windows", StringComparison.OrdinalIgnoreCase)
-            ? new WindowsOcrProvider()
-            : new TesseractOcrProvider();
+        if (_config.OcrProvider.Equals("windows", StringComparison.OrdinalIgnoreCase))
+        {
+            return new WindowsOcrProvider();
+        }
+
+        if (_config.OcrProvider.Equals("vision", StringComparison.OrdinalIgnoreCase))
+        {
+            return new VisionLanguageOcrProvider(_config.Providers.VisionOcr);
+        }
+
+        return new TesseractOcrProvider();
     }
 
     private ITranslationProvider CreateTranslationProvider()

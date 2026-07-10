@@ -12,6 +12,7 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
   - 开始/刷新翻译。
   - 显示/隐藏翻译结果。
 - 支持本地 OCR，默认使用 Tesseract。
+- 支持外接 OpenAI-compatible 视觉模型作为 OCR provider，用于改善复杂游戏聊天截图识别效果。
 - 支持配置翻译服务，当前已接入腾讯云机器翻译。
 - 不注入、不 hook、不读取游戏进程内存、不自动操作输入设备，尽量降低与游戏反作弊冲突的风险。
 
@@ -62,9 +63,10 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 4. 右键托盘图标，选择“设置翻译显示区域”，框选翻译结果要显示的位置。
 5. 右键“设置”，通过下拉框选择源语言和目标语言。
 6. 在 OCR 区域勾选需要的模型并点击“下载所选模型”，模型会下载到用户配置目录。
-7. 填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
-8. 游戏建议使用无边框窗口/窗口化全屏。
-9. 使用默认快捷键：
+7. 如果要使用视觉模型识别文字，将 OCR Provider 切换为 `vision`，填写 OpenAI-compatible `Endpoint/Base URL`、`API Key`、`Model`，并按需调整默认 Prompt。
+8. 填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
+9. 游戏建议使用无边框窗口/窗口化全屏。
+10. 使用默认快捷键：
    - `Ctrl+Alt+1`：设置待翻译区域。
    - `Ctrl+Alt+2`：设置翻译显示区域。
    - `Ctrl+Alt+T`：开始/刷新翻译。
@@ -79,6 +81,8 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 也可以在设置中切换到 Windows OCR；但识别韩语前，需要先在 Windows 设置中安装 Korean 语言/OCR 能力。
 
 默认会在翻译浮层中显示 OCR 原文与置信度。若翻译结果很奇怪，优先检查 OCR 原文；如果 OCR 原文已经不对，应重新框选更干净的聊天文字区域，或尝试只选择明确的源语言，例如“韩语”。
+
+视觉 OCR 会把用户框选区域截图编码为 PNG data URL，并发送到兼容 OpenAI Chat Completions 的接口。Endpoint 可以填写类似 `https://api.openai.com/v1` 的 Base URL，也可以填写完整的 `/chat/completions` 地址。默认 Prompt 只要求模型提取可见聊天文字，不翻译、不解释；该 Prompt 可在设置页直接编辑。
 
 ## 清理本地临时产物
 
@@ -96,5 +100,5 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 
 - [需求说明](docs/REQUIREMENTS.zh-CN.md)
 - [架构设计](docs/ARCHITECTURE.zh-CN.md)
-- [Logo 提示词](docs/LOGO_PROMPT.md)
+- [后续工作交接](docs/HANDOFF.zh-CN.md)
 - [工作日志](WORKLOG.md)
