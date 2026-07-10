@@ -73,6 +73,9 @@
 - 设置页新增视觉 OCR `Endpoint/Base URL`、`API Key`、`Model` 和可编辑 Prompt。
 - 增加默认视觉 OCR Prompt：只提取可见聊天文字，不翻译、不解释，保留原语言和换行。
 - 强化视觉 OCR Prompt 和运行时语言约束，优先提取源语言正文，忽略网页/翻译工具 UI 标签、按钮和功能名称，避免误识别为“AI音视频翻译”等界面文字。
+- 修复区域选择与截图的 DPI 坐标不一致问题：框选结果改为物理像素坐标，避免高缩放屏幕下 `CopyFromScreen` 截错区域。
+- 修复浮层显示区域坐标转换，保存的物理像素区域会在显示时转换回 WPF 坐标。
+- 视觉 OCR 每次调用会覆盖保存实际发送给模型的本地诊断图片：`%APPDATA%\ScreenTranslator\debug\last-vision-ocr.png`。
 - 中文 README 和交接文档补充视觉 OCR 使用方式、关键入口和待验证风险。
 - 修正 README 中已删除 Logo 提示词文档的链接。
 - 验证项目可成功构建。
@@ -87,3 +90,4 @@
 - 需要用真实视觉模型验证游戏聊天截图 OCR 质量、延迟、费用和 provider 兼容性。
 - 需要确认常用 OpenAI-compatible 服务是否都接受 `image_url.url = data:image/png;base64,...` 的 Chat Completions 格式。
 - 需要评估截图上云是否符合用户隐私预期，并在后续 UI 中给出更明确提示。
+- 更新包含 DPI 修复的 exe 后，建议重新框选待翻译区域和翻译显示区域，避免旧配置坐标沿用导致区域不准。

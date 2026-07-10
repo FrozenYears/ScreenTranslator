@@ -90,10 +90,12 @@ public partial class RegionSelectorWindow : Window
 
     private ScreenRegion CreateRegion(WpfPoint start, WpfPoint end)
     {
-        var left = (int)Math.Round(Math.Min(start.X, end.X) + SystemParameters.VirtualScreenLeft);
-        var top = (int)Math.Round(Math.Min(start.Y, end.Y) + SystemParameters.VirtualScreenTop);
-        var width = (int)Math.Round(Math.Abs(end.X - start.X));
-        var height = (int)Math.Round(Math.Abs(end.Y - start.Y));
+        var first = PointToScreen(start);
+        var second = PointToScreen(end);
+        var left = (int)Math.Round(Math.Min(first.X, second.X));
+        var top = (int)Math.Round(Math.Min(first.Y, second.Y));
+        var width = (int)Math.Round(Math.Abs(second.X - first.X));
+        var height = (int)Math.Round(Math.Abs(second.Y - first.Y));
         return new ScreenRegion(left, top, width, height);
     }
 }

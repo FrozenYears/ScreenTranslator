@@ -27,6 +27,7 @@ ScreenTranslator 是 Windows 11 上的轻量屏幕 OCR 翻译工具。用户在�
 - 新增 `vision` OCR provider，可调用 OpenAI-compatible Chat Completions 视觉模型提取截图文字。
 - 腾讯云机器翻译 provider，未配置密钥时会给出提示。
 - 设置页支持源语言、目标语言、OCR provider、OCR 原文显示开关、视觉 OCR Endpoint/API Key/Model/Prompt、腾讯云密钥和 OCR 模型下载。
+- 区域选择保存的是物理像素坐标，用于 `Graphics.CopyFromScreen`；浮层显示时会转换回 WPF 坐标。
 - Windows x64 自包含单文件发布脚本。
 - exe 和托盘图标已使用内嵌 `.ico`，发布目录只保留单个 `ScreenTranslator.exe`。
 
@@ -67,6 +68,11 @@ ScreenTranslator 是 Windows 11 上的轻量屏幕 OCR 翻译工具。用户在�
   - 把截图编码为 PNG data URL，发送到 OpenAI-compatible `/chat/completions`。
   - Endpoint 可填 Base URL，例如 `https://api.openai.com/v1`，代码会补 `/chat/completions`；也可填完整地址。
   - 默认 Prompt 位于 `VisionOcrProviderConfig.DefaultPrompt`，设置页可编辑。
+  - 每次调用会覆盖保存实际发送给模型的诊断图片：`%APPDATA%\ScreenTranslator\debug\last-vision-ocr.png`。
+
+- `src/ScreenTranslator.App/Views/RegionSelectorWindow.xaml(.cs)`
+  - 区域选择窗口。
+  - `CreateRegion()` 使用 WPF `PointToScreen()` 生成物理像素坐标，避免高 DPI 缩放下截图区域偏移。
 
 - `src/ScreenTranslator.App/Services/OcrModelService.cs`
   - Tesseract 模型管理。
@@ -121,6 +127,7 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 - 尚需用户填写腾讯云 `SecretId` / `SecretKey` 后验证真实翻译调用。
 - 尚需真实游戏聊天截图验证 Tesseract 预处理参数，尤其是小字、描边、半透明背景、不同颜色队伍聊天。
 - 尚需使用真实视觉模型验证 `vision` OCR provider 的识别质量、延迟、费用和不同 OpenAI-compatible 服务的兼容性。
+- 如果用户从旧版本升级到 DPI 修复后的版本，建议重新框选待翻译区域和翻译显示区域，避免旧配置坐标沿用导致区域不准。
 - `HotkeyService` 对快捷键冲突没有明确反馈，用户可能以为保存成功但快捷键不可用。
 - Tesseract 预处理当前使用 `GetPixel` / `SetPixel`，实现简单但性能一般；如果用户框选区域较大，可能需要改为 `LockBits`。
 - `SettingsWindow` 会直接修改传入的配置对象。取消窗口不会保存，但某些字段如果未来改为即时绑定，要避免取消后污染运行态配置。

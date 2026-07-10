@@ -86,7 +86,7 @@ public sealed class AppController : IDisposable
 
             if (string.IsNullOrWhiteSpace(ocrResult.Text))
             {
-                ShowMessage("未识别到文本。");
+                ShowMessage(GetEmptyOcrMessage(ocrProvider));
                 return;
             }
 
@@ -197,5 +197,15 @@ public sealed class AppController : IDisposable
         }
 
         return current.Message;
+    }
+
+    private static string GetEmptyOcrMessage(IOcrProvider ocrProvider)
+    {
+        if (ocrProvider.Name.Equals("vision", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"未识别到文本。已保存视觉 OCR 输入图片：{VisionLanguageOcrProvider.LastCapturePath}";
+        }
+
+        return "未识别到文本。";
     }
 }

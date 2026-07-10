@@ -11,6 +11,12 @@ namespace ScreenTranslator.App.Providers.Ocr;
 
 public sealed class VisionLanguageOcrProvider : IOcrProvider
 {
+    public static string LastCapturePath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "ScreenTranslator",
+        "debug",
+        "last-vision-ocr.png");
+
     private static readonly HttpClient HttpClient = new()
     {
         Timeout = TimeSpan.FromSeconds(30)
@@ -120,7 +126,27 @@ public sealed class VisionLanguageOcrProvider : IOcrProvider
     {
         using var stream = new MemoryStream();
         bitmap.Save(stream, ImageFormat.Png);
-        return $"data:image/png;base64,{Convert.ToBase64String(stream.ToArray())}";
+        var bytes = stream.ToArray();
+        SaveLastCapture(bytes);
+        return $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+    }
+
+    private static void SaveLastCapture(byte[] bytes)
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(LastCapturePath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllBytes(LastCapturePath, bytes);
+        }
+        catch
+        {
+            // 调试截图写入失败不能影响 OCR 流程。
+        }
     }
 
     private static string ParseResponse(string responseBody)
