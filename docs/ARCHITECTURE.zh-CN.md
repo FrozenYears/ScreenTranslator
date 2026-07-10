@@ -44,10 +44,12 @@ ScreenTranslator.App
       IOcrProvider
       WindowsOcrProvider
       TesseractOcrProvider
+      VisionLanguageOcrProvider
     Translation/
       ITranslationProvider
       TencentTranslationProvider
       OpenAiCompatibleTranslationProvider
+      VisionLanguageTranslationProvider
   Models/
     AppConfig
     ScreenRegion
@@ -63,10 +65,13 @@ ScreenTranslator.App
 3. 注册全局快捷键。
 4. 用户按下“开始/刷新翻译”快捷键。
 5. 截取用户配置的 OCR 区域。
-6. 调用当前 OCR provider 获取文本。
-7. 调用当前翻译 provider 翻译为中文。
-8. 在用户配置的显示区域更新浮层内容。
-9. 用户按下“显示/隐藏翻译结果”快捷键时切换浮层可见性。
+6. 根据 `ProcessingMode` 选择处理路径：
+   - `ocrThenTranslate`：调用当前 OCR provider 获取文本，再调用当前翻译 provider 翻译为目标语言。
+   - `visionTranslate`：把截图直接发送给视觉大语言模型，由模型识别并输出目标语言译文。
+7. 在用户配置的显示区域更新浮层内容。
+8. 用户按下“显示/隐藏翻译结果”快捷键时切换浮层可见性。
+
+当前真实游戏场景实测中，`visionTranslate` 对复杂聊天 UI 的效果最好，是推荐使用路径；传统 OCR 链路继续作为备用方案。
 
 ## 窗口与反作弊边界
 
@@ -99,6 +104,7 @@ MVP 只使用普通用户态窗口和系统截图能力：
   "overlayRegion": { "x": 40, "y": 560, "width": 620, "height": 160 },
   "sourceLanguage": "ko",
   "targetLanguage": "zh",
+  "processingMode": "visionTranslate",
   "ocrProvider": "windows",
   "translationProvider": "tencent",
   "hotkeys": {
@@ -117,6 +123,18 @@ MVP 只使用普通用户态窗口和系统截图能力：
       "endpoint": "",
       "apiKey": "",
       "model": ""
+    },
+    "visionOcr": {
+      "endpoint": "",
+      "apiKey": "",
+      "model": "",
+      "prompt": ""
+    },
+    "visionTranslation": {
+      "endpoint": "",
+      "apiKey": "",
+      "model": "",
+      "prompt": ""
     }
   }
 }
@@ -126,6 +144,7 @@ MVP 只使用普通用户态窗口和系统截图能力：
 
 - OCR 为空：浮层提示“未识别到文本”。
 - 翻译失败：显示原文和错误摘要，详细错误写入日志。
+- 视觉 OCR 或视觉翻译为空：保存最近一次发给模型的诊断图片到 `%APPDATA%\ScreenTranslator\debug\`，便于确认框选区域和截图内容。
 - 快捷键冲突：设置界面提示用户更换。
 - 配置损坏：备份旧配置并生成默认配置。
 - OCR provider 缺少模型：提示用户下载或切换 provider。
