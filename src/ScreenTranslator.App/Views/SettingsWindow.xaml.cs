@@ -26,6 +26,7 @@ public partial class SettingsWindow : Window
         ToggleOverlayTextBox.Text = config.Hotkeys.ToggleOverlay;
         SourceLanguageComboBox.SelectedItem = LanguageCatalog.FindSource(config.SourceLanguage);
         TargetLanguageComboBox.SelectedItem = LanguageCatalog.FindTarget(config.TargetLanguage);
+        SelectProcessingMode(config.ProcessingMode);
         SelectDefaultOcrModels();
         SelectOcrProvider(config.OcrProvider);
         ShowOcrTextCheckBox.IsChecked = config.ShowOcrText;
@@ -35,7 +36,13 @@ public partial class SettingsWindow : Window
         VisionOcrPromptTextBox.Text = string.IsNullOrWhiteSpace(config.Providers.VisionOcr.Prompt)
             ? VisionOcrProviderConfig.DefaultPrompt
             : config.Providers.VisionOcr.Prompt;
-        TranslationProviderTextBox.Text = config.TranslationProvider;
+        VisionTranslationEndpointTextBox.Text = config.Providers.VisionTranslation.Endpoint;
+        VisionTranslationApiKeyBox.Password = config.Providers.VisionTranslation.ApiKey;
+        VisionTranslationModelTextBox.Text = config.Providers.VisionTranslation.Model;
+        VisionTranslationPromptTextBox.Text = string.IsNullOrWhiteSpace(config.Providers.VisionTranslation.Prompt)
+            ? VisionTranslationProviderConfig.DefaultPrompt
+            : config.Providers.VisionTranslation.Prompt;
+        SelectTranslationProvider(config.TranslationProvider);
         TencentSecretIdTextBox.Text = config.Providers.Tencent.SecretId;
         TencentSecretKeyBox.Password = config.Providers.Tencent.SecretKey;
         TencentRegionTextBox.Text = config.Providers.Tencent.Region;
@@ -50,6 +57,7 @@ public partial class SettingsWindow : Window
         _config.Hotkeys.ToggleOverlay = ToggleOverlayTextBox.Text.Trim();
         _config.SourceLanguage = ((LanguageOption)SourceLanguageComboBox.SelectedItem).TranslationCode;
         _config.TargetLanguage = ((LanguageOption)TargetLanguageComboBox.SelectedItem).TranslationCode;
+        _config.ProcessingMode = GetSelectedProcessingMode();
         _config.OcrProvider = ((ComboBoxItem)OcrProviderComboBox.SelectedItem).Content?.ToString() ?? "tesseract";
         _config.ShowOcrText = ShowOcrTextCheckBox.IsChecked == true;
         _config.Providers.VisionOcr.Endpoint = VisionOcrEndpointTextBox.Text.Trim();
@@ -58,7 +66,13 @@ public partial class SettingsWindow : Window
         _config.Providers.VisionOcr.Prompt = string.IsNullOrWhiteSpace(VisionOcrPromptTextBox.Text)
             ? VisionOcrProviderConfig.DefaultPrompt
             : VisionOcrPromptTextBox.Text.Trim();
-        _config.TranslationProvider = TranslationProviderTextBox.Text.Trim();
+        _config.Providers.VisionTranslation.Endpoint = VisionTranslationEndpointTextBox.Text.Trim();
+        _config.Providers.VisionTranslation.ApiKey = VisionTranslationApiKeyBox.Password.Trim();
+        _config.Providers.VisionTranslation.Model = VisionTranslationModelTextBox.Text.Trim();
+        _config.Providers.VisionTranslation.Prompt = string.IsNullOrWhiteSpace(VisionTranslationPromptTextBox.Text)
+            ? VisionTranslationProviderConfig.DefaultPrompt
+            : VisionTranslationPromptTextBox.Text.Trim();
+        _config.TranslationProvider = ((ComboBoxItem)TranslationProviderComboBox.SelectedItem).Content?.ToString() ?? "tencent";
         _config.Providers.Tencent.SecretId = TencentSecretIdTextBox.Text.Trim();
         _config.Providers.Tencent.SecretKey = TencentSecretKeyBox.Password.Trim();
         _config.Providers.Tencent.Region = TencentRegionTextBox.Text.Trim();
@@ -127,6 +141,39 @@ public partial class SettingsWindow : Window
         }
 
         OcrProviderComboBox.SelectedIndex = 0;
+    }
+
+    private void SelectTranslationProvider(string provider)
+    {
+        foreach (var item in TranslationProviderComboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), provider, StringComparison.OrdinalIgnoreCase))
+            {
+                TranslationProviderComboBox.SelectedItem = item;
+                return;
+            }
+        }
+
+        TranslationProviderComboBox.SelectedIndex = 0;
+    }
+
+    private void SelectProcessingMode(string processingMode)
+    {
+        foreach (var item in ProcessingModeComboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Tag?.ToString(), processingMode, StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessingModeComboBox.SelectedItem = item;
+                return;
+            }
+        }
+
+        ProcessingModeComboBox.SelectedIndex = 0;
+    }
+
+    private string GetSelectedProcessingMode()
+    {
+        return ((ComboBoxItem)ProcessingModeComboBox.SelectedItem).Tag?.ToString() ?? "ocrThenTranslate";
     }
 
     private void RefreshOcrModelStatus()

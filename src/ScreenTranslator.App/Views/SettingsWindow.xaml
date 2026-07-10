@@ -2,218 +2,311 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ScreenTranslator 设置"
-        Width="640"
+        Width="760"
         Height="860"
+        MinWidth="720"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="18">
+    <Window.Resources>
+        <Style x:Key="SectionBorderStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#FFE1E5EA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Background" Value="#FFFFFFFF" />
+        </Style>
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF333333" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,14,8" />
+        </Style>
+        <Style x:Key="HintTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF666666" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#FFF6F7F9" Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="基础设置"
-                   FontSize="20"
-                   FontWeight="SemiBold" />
+        <StackPanel>
+            <TextBlock Text="ScreenTranslator 设置"
+                       FontSize="22"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="选择处理方案，配置 OCR、翻译接口和视觉大模型。"
+                       Margin="0,4,0,0"
+                       Style="{StaticResource HintTextStyle}" />
+        </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Margin="0,16,0,16">
+        <ScrollViewer Grid.Row="1"
+                      Margin="0,16,0,16"
+                      VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="配置文件" FontWeight="SemiBold" />
-                <TextBox x:Name="ConfigPathTextBox"
-                         Margin="0,6,0,14"
-                         IsReadOnly="True" />
+                <Border Style="{StaticResource SectionBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="处理方案" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                <TextBlock Text="快捷键" FontWeight="SemiBold" />
-                <Grid Margin="0,6,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="方案" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="ProcessingModeComboBox" Grid.Row="0" Grid.Column="1">
+                                <ComboBoxItem Content="方案一：自选 OCR + 第三方翻译接口" Tag="ocrThenTranslate" />
+                                <ComboBoxItem Content="方案二：大语言模型识别并翻译" Tag="visionTranslate" />
+                            </ComboBox>
 
-                    <TextBlock Grid.Row="0" Text="设置识别区域" VerticalAlignment="Center" />
-                    <TextBox x:Name="SelectOcrRegionTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Text="源语言" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="SourceLanguageComboBox"
+                                      Grid.Row="1"
+                                      Grid.Column="1"
+                                      DisplayMemberPath="DisplayName" />
 
-                    <TextBlock Grid.Row="1" Text="设置显示区域" VerticalAlignment="Center" />
-                    <TextBox x:Name="SelectOverlayRegionTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Text="目标语言" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="TargetLanguageComboBox"
+                                      Grid.Row="2"
+                                      Grid.Column="1"
+                                      DisplayMemberPath="DisplayName" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <TextBlock Grid.Row="2" Text="开始/刷新翻译" VerticalAlignment="Center" />
-                    <TextBox x:Name="TranslateTextBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" />
+                <Border Style="{StaticResource SectionBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="方案一：OCR 识别后交给翻译接口" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="3" Text="显示/隐藏翻译" VerticalAlignment="Center" />
-                    <TextBox x:Name="ToggleOverlayTextBox" Grid.Row="3" Grid.Column="1" />
-                </Grid>
+                            <TextBlock Grid.Row="0" Text="OCR Provider" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="OcrProviderComboBox" Grid.Row="0" Grid.Column="1">
+                                <ComboBoxItem Content="tesseract" />
+                                <ComboBoxItem Content="windows" />
+                                <ComboBoxItem Content="vision" />
+                            </ComboBox>
 
-                <TextBlock Text="语言" FontWeight="SemiBold" />
-                <Grid Margin="0,6,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="1" Text="显示 OCR 原文" Style="{StaticResource FieldLabelStyle}" />
+                            <CheckBox x:Name="ShowOcrTextCheckBox"
+                                      Grid.Row="1"
+                                      Grid.Column="1"
+                                      Margin="0,4,0,10"
+                                      Content="在浮层中显示 OCR 原文和置信度" />
 
-                    <TextBlock Grid.Row="0" Text="源语言" VerticalAlignment="Center" />
-                    <ComboBox x:Name="SourceLanguageComboBox"
-                              Grid.Row="0"
-                              Grid.Column="1"
-                              Margin="0,0,0,8"
-                              DisplayMemberPath="DisplayName" />
+                            <TextBlock Grid.Row="2" Text="Tesseract 模型目录" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="OcrModelPathTextBox"
+                                     Grid.Row="2"
+                                     Grid.Column="1"
+                                     IsReadOnly="True" />
 
-                    <TextBlock Grid.Row="1" Text="目标语言" VerticalAlignment="Center" />
-                    <ComboBox x:Name="TargetLanguageComboBox"
-                              Grid.Row="1"
-                              Grid.Column="1"
-                              DisplayMemberPath="DisplayName" />
-                </Grid>
+                            <TextBlock Grid.Row="3" Text="Tesseract 可下载模型" VerticalAlignment="Top" Margin="0,0,14,8" />
+                            <ListBox x:Name="OcrModelLanguageListBox"
+                                     Grid.Row="3"
+                                     Grid.Column="1"
+                                     Height="116"
+                                     Margin="0,0,0,8"
+                                     DisplayMemberPath="DisplayName"
+                                     SelectionMode="Multiple" />
 
-                <TextBlock Text="OCR" FontWeight="SemiBold" />
-                <Grid Margin="0,6,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="4" Text="模型状态" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBlock x:Name="OcrModelStatusTextBlock"
+                                       Grid.Row="4"
+                                       Grid.Column="1"
+                                       Margin="0,3,0,8"
+                                       TextWrapping="Wrap" />
 
-                    <TextBlock Grid.Row="0" Text="Provider" VerticalAlignment="Center" />
-                    <ComboBox x:Name="OcrProviderComboBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
-                        <ComboBoxItem Content="tesseract" />
-                        <ComboBoxItem Content="windows" />
-                        <ComboBoxItem Content="vision" />
-                    </ComboBox>
+                            <Button x:Name="DownloadOcrModelsButton"
+                                    Grid.Row="5"
+                                    Grid.Column="1"
+                                    Width="140"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,0,0,14"
+                                    Content="下载所选模型"
+                                    Click="DownloadOcrModelsButton_Click" />
 
-                    <TextBlock Grid.Row="1" Text="模型目录" VerticalAlignment="Center" />
-                    <TextBox x:Name="OcrModelPathTextBox"
-                             Grid.Row="1"
-                             Grid.Column="1"
-                             Margin="0,0,0,8"
-                             IsReadOnly="True" />
+                            <TextBlock Grid.Row="6" Text="翻译 Provider" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="TranslationProviderComboBox" Grid.Row="6" Grid.Column="1">
+                                <ComboBoxItem Content="tencent" />
+                                <ComboBoxItem Content="echo" />
+                            </ComboBox>
 
-                    <TextBlock Grid.Row="2" Text="可下载模型" VerticalAlignment="Top" />
-                    <ListBox x:Name="OcrModelLanguageListBox"
-                             Grid.Row="2"
-                             Grid.Column="1"
-                             Height="128"
-                             Margin="0,0,0,8"
-                             DisplayMemberPath="DisplayName"
-                             SelectionMode="Multiple" />
+                            <TextBlock Grid.Row="7" Text="腾讯云 SecretId" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="TencentSecretIdTextBox" Grid.Row="7" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="3" Text="模型状态" VerticalAlignment="Center" />
-                    <TextBlock x:Name="OcrModelStatusTextBlock"
-                               Grid.Row="3"
-                               Grid.Column="1"
-                               Margin="0,0,0,8"
-                               TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="8" Text="腾讯云 SecretKey" Style="{StaticResource FieldLabelStyle}" />
+                            <PasswordBox x:Name="TencentSecretKeyBox" Grid.Row="8" Grid.Column="1" />
 
-                    <Button x:Name="DownloadOcrModelsButton"
-                            Grid.Row="4"
-                            Grid.Column="1"
-                            Width="140"
-                            HorizontalAlignment="Left"
-                            Content="下载所选模型"
-                            Click="DownloadOcrModelsButton_Click" />
+                            <TextBlock Grid.Row="9" Text="腾讯云 Region" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="TencentRegionTextBox" Grid.Row="9" Grid.Column="1" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <CheckBox x:Name="ShowOcrTextCheckBox"
-                              Grid.Row="5"
-                              Grid.Column="1"
-                              Margin="0,10,0,0"
-                              Content="显示 OCR 原文和置信度" />
-                </Grid>
+                <Border Style="{StaticResource SectionBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="视觉 OCR 接口" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                <TextBlock Text="视觉 OCR"
-                           Margin="0,16,0,0"
-                           FontWeight="SemiBold" />
-                <Grid Margin="0,6,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Endpoint/Base URL" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="VisionOcrEndpointTextBox" Grid.Row="0" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="0" Text="Endpoint/Base URL" VerticalAlignment="Center" />
-                    <TextBox x:Name="VisionOcrEndpointTextBox"
-                             Grid.Row="0"
-                             Grid.Column="1"
-                             Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Text="API Key" Style="{StaticResource FieldLabelStyle}" />
+                            <PasswordBox x:Name="VisionOcrApiKeyBox" Grid.Row="1" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="1" Text="API Key" VerticalAlignment="Center" />
-                    <PasswordBox x:Name="VisionOcrApiKeyBox"
-                                 Grid.Row="1"
-                                 Grid.Column="1"
-                                 Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Text="Model" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="VisionOcrModelTextBox" Grid.Row="2" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="2" Text="Model" VerticalAlignment="Center" />
-                    <TextBox x:Name="VisionOcrModelTextBox"
-                             Grid.Row="2"
-                             Grid.Column="1"
-                             Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="3" Text="OCR Prompt" VerticalAlignment="Top" Margin="0,0,14,8" />
+                            <TextBox x:Name="VisionOcrPromptTextBox"
+                                     Grid.Row="3"
+                                     Grid.Column="1"
+                                     Height="118"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" />
 
-                    <TextBlock Grid.Row="3" Text="Prompt" VerticalAlignment="Top" />
-                    <TextBox x:Name="VisionOcrPromptTextBox"
-                             Grid.Row="3"
-                             Grid.Column="1"
-                             Height="132"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="4"
+                                       Grid.Column="1"
+                                       Style="{StaticResource HintTextStyle}"
+                                       Text="当方案一的 OCR Provider 选择 vision 时使用。截图会以 PNG data URL 发送到 OpenAI-compatible Chat Completions 接口。" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <TextBlock Grid.Row="4"
-                               Grid.Column="1"
-                               Foreground="#FF666666"
-                               TextWrapping="Wrap"
-                               Text="选择 OCR Provider 为 vision 后，会把截图作为 PNG data URL 发送到 OpenAI-compatible Chat Completions 接口；Endpoint 可填 https://api.openai.com/v1 或完整 /chat/completions 地址。" />
-                </Grid>
+                <Border Style="{StaticResource SectionBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="方案二：大语言模型识别并翻译" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                <TextBlock Text="翻译服务" FontWeight="SemiBold" />
-                <Grid Margin="0,6,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Endpoint/Base URL" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="VisionTranslationEndpointTextBox" Grid.Row="0" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="0" Text="Provider" VerticalAlignment="Center" />
-                    <TextBox x:Name="TranslationProviderTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Text="API Key" Style="{StaticResource FieldLabelStyle}" />
+                            <PasswordBox x:Name="VisionTranslationApiKeyBox" Grid.Row="1" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="1" Text="腾讯云 SecretId" VerticalAlignment="Center" />
-                    <TextBox x:Name="TencentSecretIdTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Text="Model" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="VisionTranslationModelTextBox" Grid.Row="2" Grid.Column="1" />
 
-                    <TextBlock Grid.Row="2" Text="腾讯云 SecretKey" VerticalAlignment="Center" />
-                    <PasswordBox x:Name="TencentSecretKeyBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="3" Text="翻译 Prompt" VerticalAlignment="Top" Margin="0,0,14,8" />
+                            <TextBox x:Name="VisionTranslationPromptTextBox"
+                                     Grid.Row="3"
+                                     Grid.Column="1"
+                                     Height="132"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" />
 
-                    <TextBlock Grid.Row="3" Text="腾讯云 Region" VerticalAlignment="Center" />
-                    <TextBox x:Name="TencentRegionTextBox" Grid.Row="3" Grid.Column="1" />
-                </Grid>
+                            <TextBlock Grid.Row="4"
+                                       Grid.Column="1"
+                                       Style="{StaticResource HintTextStyle}"
+                                       Text="留空 Endpoint/API Key/Model 时会沿用“视觉 OCR 接口”的对应配置。该方案会跳过传统 OCR 和第三方翻译接口，直接返回目标语言译文。" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                <TextBlock Text="Tesseract OCR 模型会下载到用户配置目录，不会预置在 exe 发布目录中。"
-                           Foreground="#FF666666"
-                           TextWrapping="Wrap" />
+                <Border Style="{StaticResource SectionBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="快捷键与路径" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="设置识别区域" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="SelectOcrRegionTextBox" Grid.Row="0" Grid.Column="1" />
+
+                            <TextBlock Grid.Row="1" Text="设置显示区域" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="SelectOverlayRegionTextBox" Grid.Row="1" Grid.Column="1" />
+
+                            <TextBlock Grid.Row="2" Text="开始/刷新翻译" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="TranslateTextBox" Grid.Row="2" Grid.Column="1" />
+
+                            <TextBlock Grid.Row="3" Text="显示/隐藏翻译" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="ToggleOverlayTextBox" Grid.Row="3" Grid.Column="1" />
+
+                            <TextBlock Grid.Row="4" Text="配置文件" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="ConfigPathTextBox"
+                                     Grid.Row="4"
+                                     Grid.Column="1"
+                                     IsReadOnly="True" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
@@ -222,10 +315,12 @@
                     HorizontalAlignment="Right">
             <Button Content="取消"
                     Width="88"
+                    MinHeight="30"
                     Margin="0,0,8,0"
                     Click="CancelButton_Click" />
             <Button Content="保存"
                     Width="88"
+                    MinHeight="30"
                     Click="SaveButton_Click" />
         </StackPanel>
     </Grid>

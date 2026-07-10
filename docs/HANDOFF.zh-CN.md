@@ -25,8 +25,11 @@ ScreenTranslator 是 Windows 11 上的轻量屏幕 OCR 翻译工具。用户在�
 - 本地 OCR provider 抽象，当前默认使用 Tesseract。
 - Windows OCR provider 仍保留为可选方案。
 - 新增 `vision` OCR provider，可调用 OpenAI-compatible Chat Completions 视觉模型提取截图文字。
+- 新增处理方案选择：
+  - `ocrThenTranslate`：自选 OCR provider，再调用翻译 provider。
+  - `visionTranslate`：截图直接交给视觉大语言模型识别并翻译。
 - 腾讯云机器翻译 provider，未配置密钥时会给出提示。
-- 设置页支持源语言、目标语言、OCR provider、OCR 原文显示开关、视觉 OCR Endpoint/API Key/Model/Prompt、腾讯云密钥和 OCR 模型下载。
+- 设置页已重排为分区布局，支持处理方案、源语言/目标语言、OCR provider、OCR 原文显示开关、视觉 OCR Endpoint/API Key/Model/Prompt、大模型识别并翻译 Prompt、腾讯云密钥和 OCR 模型下载。
 - 区域选择保存的是物理像素坐标，用于 `Graphics.CopyFromScreen`；浮层显示时会转换回 WPF 坐标。
 - Windows x64 自包含单文件发布脚本。
 - exe 和托盘图标已使用内嵌 `.ico`，发布目录只保留单个 `ScreenTranslator.exe`。
@@ -35,6 +38,7 @@ ScreenTranslator 是 Windows 11 上的轻量屏幕 OCR 翻译工具。用户在�
 
 - `OcrProvider = "tesseract"`
 - `TranslationProvider = "tencent"`
+- `ProcessingMode = "ocrThenTranslate"`
 - `SourceLanguage = "ko"`
 - `TargetLanguage = "zh"`
 - `ShowOcrText = true`
@@ -69,6 +73,13 @@ ScreenTranslator 是 Windows 11 上的轻量屏幕 OCR 翻译工具。用户在�
   - Endpoint 可填 Base URL，例如 `https://api.openai.com/v1`，代码会补 `/chat/completions`；也可填完整地址。
   - 默认 Prompt 位于 `VisionOcrProviderConfig.DefaultPrompt`，设置页可编辑。
   - 每次调用会覆盖保存实际发送给模型的诊断图片：`%APPDATA%\ScreenTranslator\debug\last-vision-ocr.png`。
+
+- `src/ScreenTranslator.App/Providers/Translation/VisionLanguageTranslationProvider.cs`
+  - 方案二的大语言模型识别并翻译实现。
+  - 把截图编码为 PNG data URL，发送到 OpenAI-compatible `/chat/completions`，要求模型直接返回目标语言译文。
+  - `Providers.VisionTranslation` 的 Endpoint/API Key/Model 留空时会沿用 `Providers.VisionOcr` 的对应配置。
+  - 默认 Prompt 位于 `VisionTranslationProviderConfig.DefaultPrompt`，设置页可编辑。
+  - 每次调用会覆盖保存诊断图片：`%APPDATA%\ScreenTranslator\debug\last-vision-translation.png`。
 
 - `src/ScreenTranslator.App/Views/RegionSelectorWindow.xaml(.cs)`
   - 区域选择窗口。
@@ -127,6 +138,7 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 - 尚需用户填写腾讯云 `SecretId` / `SecretKey` 后验证真实翻译调用。
 - 尚需真实游戏聊天截图验证 Tesseract 预处理参数，尤其是小字、描边、半透明背景、不同颜色队伍聊天。
 - 尚需使用真实视觉模型验证 `vision` OCR provider 的识别质量、延迟、费用和不同 OpenAI-compatible 服务的兼容性。
+- 尚需使用真实视觉模型验证 `visionTranslate` 方案的译文质量、延迟、费用和 Prompt 稳定性。
 - 如果用户从旧版本升级到 DPI 修复后的版本，建议重新框选待翻译区域和翻译显示区域，避免旧配置坐标沿用导致区域不准。
 - `HotkeyService` 对快捷键冲突没有明确反馈，用户可能以为保存成功但快捷键不可用。
 - Tesseract 预处理当前使用 `GetPixel` / `SetPixel`，实现简单但性能一般；如果用户框选区域较大，可能需要改为 `LockBits`。
@@ -138,12 +150,12 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 
 优先级从高到低：
 
-1. 做真实视觉 OCR 验证：用同一张游戏聊天截图分别测试 Tesseract 和 `vision` provider，比较识别准确率、延迟和费用。
+1. 做真实视觉方案对比：用同一张游戏聊天截图分别测试 Tesseract、`vision` OCR + 腾讯云翻译、`visionTranslate`，比较准确率、延迟和费用。
 2. 做真实端到端验证：运行打包 exe，下载 `eng`、`kor`、`chi_sim` 模型，配置区域，填腾讯云密钥，验证一次韩语聊天到中文的完整流程。
 3. 用真实截图调 Tesseract：保存几张游戏聊天区域截图，针对不同背景和字体颜色比较预处理前后 OCR 输出。
 4. 补快捷键冲突反馈：`RegisterHotKey` 失败时返回错误，设置页或托盘提示用户。
 5. 优化 OCR 预处理性能：如果实测卡顿，把逐像素 `GetPixel` / `SetPixel` 改成 `LockBits`。
-6. 增加 OpenAI-compatible 翻译 provider：按现有 provider 抽象接入，设置页补 endpoint、api key、model。
+6. 增加文本 OpenAI-compatible 翻译 provider：按现有 provider 抽象接入，设置页补 endpoint、api key、model。
 7. 改善错误可诊断性：在浮层显示短错误，在日志里写完整异常和关键配置摘要，但不要记录密钥。
 8. 补基础测试或可复现脚本：至少覆盖语言代码映射、腾讯云签名构造、配置损坏备份、Tesseract 模型缺失提示。
 

@@ -81,6 +81,12 @@ public sealed class AppController : IDisposable
         try
         {
             using var bitmap = _screenCaptureService.Capture(_config.OcrRegion);
+            if (_config.ProcessingMode.Equals("visionTranslate", StringComparison.OrdinalIgnoreCase))
+            {
+                await TranslateImageWithVisionModelAsync(bitmap);
+                return;
+            }
+
             var ocrProvider = CreateOcrProvider();
             var ocrResult = await ocrProvider.RecognizeAsync(bitmap, _config.SourceLanguage, CancellationToken.None);
 
@@ -104,6 +110,26 @@ public sealed class AppController : IDisposable
             ErrorLogService.Write(ex);
             ShowMessage($"翻译失败：{GetUsefulErrorMessage(ex)}");
         }
+    }
+
+    private async Task TranslateImageWithVisionModelAsync(System.Drawing.Bitmap bitmap)
+    {
+        var provider = new VisionLanguageTranslationProvider(
+            _config.Providers.VisionTranslation,
+            _config.Providers.VisionOcr);
+        var translation = await provider.TranslateImageAsync(
+            bitmap,
+            _config.SourceLanguage,
+            _config.TargetLanguage,
+            CancellationToken.None);
+
+        if (string.IsNullOrWhiteSpace(translation.Text))
+        {
+            ShowMessage($"未识别到文本。已保存大语言模型输入图片：{VisionLanguageTranslationProvider.LastCapturePath}");
+            return;
+        }
+
+        ShowMessage(translation.Text);
     }
 
     public void ToggleOverlay()

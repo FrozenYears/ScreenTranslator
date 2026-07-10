@@ -76,6 +76,10 @@
 - 修复区域选择与截图的 DPI 坐标不一致问题：框选结果改为物理像素坐标，避免高缩放屏幕下 `CopyFromScreen` 截错区域。
 - 修复浮层显示区域坐标转换，保存的物理像素区域会在显示时转换回 WPF 坐标。
 - 视觉 OCR 每次调用会覆盖保存实际发送给模型的本地诊断图片：`%APPDATA%\ScreenTranslator\debug\last-vision-ocr.png`。
+- 新增处理方案选择：方案一为自选 OCR + 第三方翻译接口，方案二为视觉大语言模型直接识别并翻译。
+- 新增 `VisionLanguageTranslationProvider`，支持把截图直接发送到 OpenAI-compatible Chat Completions 接口并返回目标语言译文。
+- 方案二的 Endpoint/API Key/Model 留空时会沿用视觉 OCR 接口配置，减少重复填写。
+- 重排设置页为分区布局，突出处理方案、方案一、视觉 OCR、方案二、快捷键与路径，提升可读性。
 - 中文 README 和交接文档补充视觉 OCR 使用方式、关键入口和待验证风险。
 - 修正 README 中已删除 Logo 提示词文档的链接。
 - 验证项目可成功构建。
@@ -85,9 +89,11 @@
 - 新增独立 `Providers.VisionOcr` 配置，不复用预留的 OpenAI-compatible 翻译配置，避免 OCR 与翻译服务配置互相污染。
 - Endpoint 同时兼容 Base URL 和完整 `/chat/completions` 地址；若填写 Base URL，代码自动追加 `/chat/completions`。
 - 不引入新 NuGet 依赖，直接使用 `HttpClient` 和 `System.Text.Json` 调用接口。
+- 保持方案一为默认处理模式，避免升级后默认上传截图到视觉大语言模型。
 
 ### 待确认
 - 需要用真实视觉模型验证游戏聊天截图 OCR 质量、延迟、费用和 provider 兼容性。
 - 需要确认常用 OpenAI-compatible 服务是否都接受 `image_url.url = data:image/png;base64,...` 的 Chat Completions 格式。
+- 需要对比方案一和方案二在真实游戏聊天截图上的准确率、延迟和费用。
 - 需要评估截图上云是否符合用户隐私预期，并在后续 UI 中给出更明确提示。
 - 更新包含 DPI 修复的 exe 后，建议重新框选待翻译区域和翻译显示区域，避免旧配置坐标沿用导致区域不准。

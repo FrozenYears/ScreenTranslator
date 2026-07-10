@@ -13,6 +13,9 @@ ScreenTranslator 是一个面向 Windows 11 的轻量屏幕翻译工具，目标
   - 显示/隐藏翻译结果。
 - 支持本地 OCR，默认使用 Tesseract。
 - 支持外接 OpenAI-compatible 视觉模型作为 OCR provider，用于改善复杂游戏聊天截图识别效果。
+- 支持两种处理方案：
+  - 方案一：自选 OCR provider，再交给第三方翻译接口。
+  - 方案二：由视觉大语言模型直接识别截图并输出译文。
 - 支持配置翻译服务，当前已接入腾讯云机器翻译。
 - 不注入、不 hook、不读取游戏进程内存、不自动操作输入设备，尽量降低与游戏反作弊冲突的风险。
 
@@ -61,12 +64,13 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 2. 在系统托盘找到 ScreenTranslator 图标。
 3. 右键托盘图标，选择“设置待翻译区域”，框选游戏聊天区域。
 4. 右键托盘图标，选择“设置翻译显示区域”，框选翻译结果要显示的位置。
-5. 右键“设置”，通过下拉框选择源语言和目标语言。
-6. 在 OCR 区域勾选需要的模型并点击“下载所选模型”，模型会下载到用户配置目录。
-7. 如果要使用视觉模型识别文字，将 OCR Provider 切换为 `vision`，填写 OpenAI-compatible `Endpoint/Base URL`、`API Key`、`Model`，并按需调整默认 Prompt。
-8. 填写腾讯云翻译 `SecretId` / `SecretKey`，保存。
-9. 游戏建议使用无边框窗口/窗口化全屏。
-10. 使用默认快捷键：
+5. 右键“设置”，选择处理方案、源语言和目标语言。
+6. 使用方案一时，在 OCR 区域选择 OCR Provider；如果使用 Tesseract，勾选需要的模型并点击“下载所选模型”。
+7. 使用方案一且 OCR Provider 为 `vision` 时，填写“视觉 OCR 接口”的 OpenAI-compatible `Endpoint/Base URL`、`API Key`、`Model`，并按需调整 OCR Prompt。
+8. 使用方案一时，填写腾讯云翻译 `SecretId` / `SecretKey`。
+9. 使用方案二时，填写“大语言模型识别并翻译”的接口配置和 Prompt；Endpoint/API Key/Model 留空时会沿用“视觉 OCR 接口”的对应配置。
+10. 游戏建议使用无边框窗口/窗口化全屏。
+11. 使用默认快捷键：
    - `Ctrl+Alt+1`：设置待翻译区域。
    - `Ctrl+Alt+2`：设置翻译显示区域。
    - `Ctrl+Alt+T`：开始/刷新翻译。
@@ -83,6 +87,8 @@ dist\ScreenTranslator-win-x64\ScreenTranslator.exe
 默认会在翻译浮层中显示 OCR 原文与置信度。若翻译结果很奇怪，优先检查 OCR 原文；如果 OCR 原文已经不对，应重新框选更干净的聊天文字区域，或尝试只选择明确的源语言，例如“韩语”。
 
 视觉 OCR 会把用户框选区域截图编码为 PNG data URL，并发送到兼容 OpenAI Chat Completions 的接口。Endpoint 可以填写类似 `https://api.openai.com/v1` 的 Base URL，也可以填写完整的 `/chat/completions` 地址。默认 Prompt 只要求模型提取可见聊天文字，不翻译、不解释；该 Prompt 可在设置页直接编辑。
+
+方案二会把截图直接发送给视觉大语言模型，并要求模型输出目标语言译文。该方案会跳过传统 OCR 和腾讯云翻译，适合 Tesseract 或 Windows OCR 对复杂背景、小字、描边文字识别不稳定的场景。
 
 ## 清理本地临时产物
 
