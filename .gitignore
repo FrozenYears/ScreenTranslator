@@ -5,6 +5,10 @@ out/
 publish/
 .artifacts/
 dist/
+dist-*/
+*.zip
+*.7z
+*.msi
 
 # Local SDK and tools
 .dotnet/
@@ -12,6 +16,14 @@ dist/
 .nuget/
 .appdata/
 .localappdata/
+
+# Internal project/agent docs
+AGENTS.md
+WORKLOG.md
+README.zh-CN.md
+docs/
+.agents/
+.codex/
 
 # IDE
 .vs/
